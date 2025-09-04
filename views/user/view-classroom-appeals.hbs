@@ -1,0 +1,162 @@
+{{> header}}
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-10 col-lg-8 col-md-8 px-10">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">Own Student Appeals</h1>
+                        <p class="text-lead text-white">Review and manage unbarring appeals from your courses' students</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6">
+        <div class="row">
+            <div class="col-xl-12">
+                <div class="card">
+                    <div class="card-header border-0">
+                        <div class="row align-items-center">
+                            <div class="col-3">
+                                <a href="/user/defaulterStudents" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-arrow-left mr-1"></i> Back to Barred Students
+                                </a>
+                            </div>
+                            <div class="col-6 text-center">
+                                <h3 class="mb-0">Your Students' Appeals</h3>
+                               
+                            </div>
+                            <div class="col-3 text-right">
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-primary dropdown-toggle" type="button" id="filterDropdown" 
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        <i class="fas fa-filter text-white mr-1"></i> Filter by Classroom
+                                    </button>
+                                    {{#if filterActive}}
+                                    <a href="/user/view-classroom-appeals" class="btn btn-sm btn-danger ml-2">Remove Filter</a>
+                                    {{/if}}
+                                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="filterDropdown">
+                                        {{#each lecturerClasses}}
+                                        <a class="dropdown-item" href="/user/view-classroom-appeals/filter/{{_id}}">{{name}}</a>
+                                        {{/each}}
+                                        {{#unless lecturerClasses}}
+                                        <span class="dropdown-item-text text-muted">No classes found</span>
+                                        {{/unless}}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-items-center table-flush">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th scope="col">Student</th>
+                                    <th scope="col">Course</th>
+                                    <th scope="col">Attendance</th>
+                                    <th scope="col">Reason</th>
+                                    <th scope="col">Submitted On</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#if appeals}}
+                                {{#each appeals}}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="/assets/uploads/{{studentRollno}}.jpg" 
+                                                 alt="{{studentName}}'s Profile Picture" 
+                                                 class="avatar avatar-sm rounded-circle" 
+                                                 style="width: 36px; height: 36px; object-fit: cover;"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <span class="avatar avatar-sm rounded-circle bg-primary text-white" style="display: none;">
+                                                {{firstChar studentName}}
+                                            </span>
+                                            <div class="ml-3">
+                                                <span class="mb-0 text-sm font-weight-bold">{{studentName}}</span>
+                                                <small class="d-block text-muted">{{studentRollno}}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{className}}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <span class="mr-2">{{currentAttendance}}%</span>
+                                            <div>
+                                                <div class="progress" style="width: 100px;">
+                                                    <div class="progress-bar bg-gradient-{{#ifCond currentAttendance '>=' 75}}success{{else}}danger{{/ifCond}}" role="progressbar"
+                                                        aria-valuenow="{{currentAttendance}}" aria-valuemin="0"
+                                                        aria-valuemax="100" style="width: {{currentAttendance}}%;"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{reason}}</td>
+                                    <td>{{formatDate createdAt}}</td>
+                                    <td>
+                                        {{#ifEquals status 'pending'}}
+                                            <span class="badge badge-pill badge-warning">Pending</span>
+                                        {{else}}
+                                            {{#ifEquals status 'recommended'}}
+                                                <span class="badge badge-pill badge-info">Recommended</span>
+                                            {{else}}
+                                                {{#ifEquals status 'not-recommended'}}
+                                                    <span class="badge badge-pill badge-secondary">Not Recommended</span>
+                                                {{else}}
+                                                    {{#ifEquals status 'approved'}}
+                                                        <span class="badge badge-pill badge-success">Approved</span>
+                                                    {{else}}
+                                                        {{#ifEquals status 'rejected'}}
+                                                            <span class="badge badge-pill badge-danger">Rejected</span>
+                                                        {{/ifEquals}}
+                                                    {{/ifEquals}}
+                                                {{/ifEquals}}
+                                            {{/ifEquals}}
+                                        {{/ifEquals}}
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="/user/classroom-appeal-details/{{_id}}" class="btn btn-sm btn-primary">View</a>
+                                    </td>
+                                </tr>
+                                {{/each}}
+                                {{else}}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4">
+                                        {{#if message}}
+                                            <div class="alert alert-warning">{{message}}</div>
+                                        {{else}}
+                                            {{#if filterActive}}
+                                                <p class="text-muted">No appeals found for the selected class.</p>
+                                                <a href="/user/view-classroom-appeals" class="btn btn-sm btn-primary">View All Appeals</a>
+                                            {{else}}
+                                                <p class="text-muted">No appeals have been submitted by your students yet.</p>
+                                            {{/if}}
+                                        {{/if}}
+                                    </td>
+                                </tr>
+                                {{/if}}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer py-4">
+                        <!-- Pagination removed -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

@@ -1,0 +1,398 @@
+{{> student-header}}
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-8 col-lg-8 col-md-10 px-5">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">My Leave Applications</h1>
+                        <p class="text-lead text-white">Track and manage your leave application</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6">
+        {{#if error}}
+        <div class="row">
+            <div class="col">
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    {{#each error}}
+                    <span class="alert-inner--text">{{this}}</span><br>
+                    {{/each}}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {{/if}}
+        {{#if success}}
+        <div class="row">
+            <div class="col">
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    {{#each success}}
+                    <span class="alert-inner--text">{{this}}</span><br>
+                    {{/each}}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {{/if}}
+        <div class="row">
+            <div class="col-lg-4 order-lg-2">
+                <!-- Summary card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="mb-0">Leave Summary</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row align-items-center mb-4">
+                            <div class="col-auto">
+                                <div class="icon icon-shape bg-gradient-primary text-white rounded-circle shadow">
+                                    <i class="ni ni-calendar-grid-58"></i>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <h3 class="mb-0">2024-2025</h3>
+                                <span class="text-muted">Academic Year</span>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <div class="card card-stats mb-4 mb-xl-0">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col">
+                                                <h5 class="card-title text-uppercase text-muted mb-0">Total</h5>
+                                                <span class="h2 font-weight-bold mb-0">{{stats.total}}</span>
+                                            </div>
+                                            <div class="col-auto">
+                                                <div class="icon icon-shape bg-info text-white rounded-circle shadow">
+                                                    <i class="fas fa-clipboard-list"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card card-stats mb-4 mb-xl-0">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col">
+                                                <h5 class="card-title text-uppercase text-muted mb-0">Approved</h5>
+                                                <span class="h2 font-weight-bold mb-0">{{stats.approved}}</span>
+                                            </div>
+                                            <div class="col-auto">
+                                                <div class="icon icon-shape bg-success text-white rounded-circle shadow">
+                                                    <i class="fas fa-check"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-4">
+                                <div class="card card-stats mb-4 mb-xl-0">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col">
+                                                <h5 class="card-title text-uppercase text-muted mb-0">Pending</h5>
+                                                <span class="h2 font-weight-bold mb-0">{{stats.pending}}</span>
+                                            </div>
+                                            <div class="col-auto">
+                                                <div class="icon icon-shape bg-warning text-white rounded-circle shadow">
+                                                    <i class="fas fa-hourglass-half"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card card-stats mb-4 mb-xl-0">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col">
+                                                <h5 class="card-title text-uppercase text-muted mb-0">Rejected</h5>
+                                                <span class="h2 font-weight-bold mb-0">{{stats.rejected}}</span>
+                                            </div>
+                                            <div class="col-auto">
+                                                <div class="icon icon-shape bg-danger text-white rounded-circle shadow">
+                                                    <i class="fas fa-times"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card card-stats mb-4 mb-xl-0">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col">
+                                                <h5 class="card-title text-uppercase text-muted mb-0">Expired</h5>
+                                                <span class="h2 font-weight-bold mb-0">{{stats.expired}}</span>
+                                            </div>
+                                            <div class="col-auto">
+                                                <div class="icon icon-shape bg-secondary text-white rounded-circle shadow">
+                                                    <i class="fas fa-clock"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-center">
+                            <a href="/user/standalone-demo/submit-leave" class="btn btn-primary">
+                                <i class="fas fa-plus mr-2"></i> New Leave Application
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8 order-lg-1">
+                <!-- Applications table -->
+                <div class="card">
+                    <div class="card-header border-0">
+                        <div class="row">
+                            <div class="col-12">
+                                <h3 class="mb-0">My Leave Applications</h3>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Filters -->
+                    <div class="card-header pb-0">
+                        <div class="nav-wrapper">
+                            <ul class="nav nav-pills nav-fill flex-column flex-md-row" id="tabs-leaves" role="tablist">
+                                <li class="nav-item">
+                                    <a class="nav-link mb-sm-3 mb-md-0 active" id="all-leaves-tab" data-toggle="tab" href="#all-leaves" role="tab">All</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link mb-sm-3 mb-md-0" id="pending-leaves-tab" data-toggle="tab" href="#pending-leaves" role="tab">Pending</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link mb-sm-3 mb-md-0" id="approved-leaves-tab" data-toggle="tab" href="#approved-leaves" role="tab">Approved</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link mb-sm-3 mb-md-0" id="rejected-leaves-tab" data-toggle="tab" href="#rejected-leaves" role="tab">Rejected</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link mb-sm-3 mb-md-0" id="expired-leaves-tab" data-toggle="tab" href="#expired-leaves" role="tab">Expired</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content">
+                        <!-- All leaves tab -->
+                        <div class="tab-pane fade show active" id="all-leaves" role="tabpanel" aria-labelledby="all-leaves-tab">
+                            <div class="table-responsive">
+                                <table class="table align-items-center table-flush">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th scope="col">From Date</th>
+                                            <th scope="col">To Date</th>
+                                            <th scope="col">Reason</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col">Applied On</th>
+                                            <th scope="col">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="list">
+                                        {{#if leaves}}
+                                        {{#each leaves}}
+                                        <tr>
+                                            <td>{{formatDate fromDate}}</td>
+                                            <td>{{formatDate toDate}}</td>
+                                            <td>{{reason}}</td>
+                                            <td>
+                                                <span class="badge {{getStatusBadge status}}">{{status}}</span>
+                                            </td>
+                                            <td>{{formatDateTime createdAt}}</td>
+                                            <td>
+                                                <a href="/user/standalone-demo/leave-details/{{_id}}" class="btn btn-sm btn-primary">View</a>
+                                            </td>
+                                        </tr>
+                                        {{/each}}
+                                        {{else}}
+                                        <tr>
+                                            <td colspan="6" class="text-center py-5">
+                                                <div class="text-muted">
+                                                    <i class="ni ni-folder-17 text-muted" style="font-size: 3rem;"></i>
+                                                    <p class="mt-3">No leave applications found.</p>
+                                                    <a href="/user/standalone-demo/submit-leave" class="btn btn-primary">Apply for Leave</a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {{/if}}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Pending leaves tab -->
+                        <div class="tab-pane fade" id="pending-leaves" role="tabpanel" aria-labelledby="pending-leaves-tab">
+                            <div class="table-responsive">
+                                <table class="table align-items-center table-flush">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th scope="col">From Date</th>
+                                            <th scope="col">To Date</th>
+                                            <th scope="col">Reason</th>
+                                            <th scope="col">Applied On</th>
+                                            <th scope="col">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {{#each leaves}}
+                                        {{#ifEquals status 'pending'}}
+                                        <tr>
+                                            <td>{{formatDate fromDate}}</td>
+                                            <td>{{formatDate toDate}}</td>
+                                            <td>{{reason}}</td>
+                                            <td>{{formatDateTime createdAt}}</td>
+                                            <td>
+                                                <a href="/user/standalone-demo/leave-details/{{_id}}" class="btn btn-sm btn-primary">View</a>
+                                            </td>
+                                        </tr>
+                                        {{/ifEquals}}
+                                        {{/each}}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Approved leaves tab -->
+                        <div class="tab-pane fade" id="approved-leaves" role="tabpanel" aria-labelledby="approved-leaves-tab">
+                            <div class="table-responsive">
+                                <table class="table align-items-center table-flush">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th scope="col">From Date</th>
+                                            <th scope="col">To Date</th>
+                                            <th scope="col">Reason</th>
+                                            <th scope="col">Applied On</th>
+                                            <th scope="col">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {{#each leaves}}
+                                        {{#ifEquals status 'approved'}}
+                                        <tr>
+                                            <td>{{formatDate fromDate}}</td>
+                                            <td>{{formatDate toDate}}</td>
+                                            <td>{{reason}}</td>
+                                            <td>{{formatDateTime createdAt}}</td>
+                                            <td>
+                                                <a href="/user/standalone-demo/leave-details/{{_id}}" class="btn btn-sm btn-primary">View</a>
+                                            </td>
+                                        </tr>
+                                        {{/ifEquals}}
+                                        {{/each}}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Rejected leaves tab -->
+                        <div class="tab-pane fade" id="rejected-leaves" role="tabpanel" aria-labelledby="rejected-leaves-tab">
+                            <div class="table-responsive">
+                                <table class="table align-items-center table-flush">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th scope="col">From Date</th>
+                                            <th scope="col">To Date</th>
+                                            <th scope="col">Reason</th>
+                                            <th scope="col">Applied On</th>
+                                            <th scope="col">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {{#each leaves}}
+                                        {{#ifEquals status 'rejected'}}
+                                        <tr>
+                                            <td>{{formatDate fromDate}}</td>
+                                            <td>{{formatDate toDate}}</td>
+                                            <td>{{reason}}</td>
+                                            <td>{{formatDateTime createdAt}}</td>
+                                            <td>
+                                                <a href="/user/standalone-demo/leave-details/{{_id}}" class="btn btn-sm btn-primary">View</a>
+                                            </td>
+                                        </tr>
+                                        {{/ifEquals}}
+                                        {{/each}}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Expired leaves tab -->
+                        <div class="tab-pane fade" id="expired-leaves" role="tabpanel" aria-labelledby="expired-leaves-tab">
+                            <div class="table-responsive">
+                                <table class="table align-items-center table-flush">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th scope="col">From Date</th>
+                                            <th scope="col">To Date</th>
+                                            <th scope="col">Reason</th>
+                                            <th scope="col">Applied On</th>
+                                            <th scope="col">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {{#each leaves}}
+                                        {{#ifEquals status 'expired'}}
+                                        <tr>
+                                            <td>{{formatDate fromDate}}</td>
+                                            <td>{{formatDate toDate}}</td>
+                                            <td>{{reason}}</td>
+                                            <td>{{formatDateTime createdAt}}</td>
+                                            <td>
+                                                <a href="/user/standalone-demo/leave-details/{{_id}}" class="btn btn-sm btn-primary">View</a>
+                                            </td>
+                                        </tr>
+                                        {{/ifEquals}}
+                                        {{/each}}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Make expired icon darker and more visible */
+.icon.bg-secondary {
+    background: #495057 !important;
+    color: white !important;
+}
+</style>
+
+ 

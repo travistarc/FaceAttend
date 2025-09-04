@@ -1,0 +1,114 @@
+<head>
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/footer.css" type="text/css">
+    <link rel="stylesheet" href="/assets/css/sidenav.css" type="text/css">
+    <script src="/assets/js/sidenav.js"></script>
+    <script src="/assets/js/classDetails.js"></script>
+</head>
+<!-- Sidenav -->
+<div class="overlay"></div>
+<nav class="sidenav navbar navbar-vertical fixed-left navbar-expand-xs navbar-light bg-white" id="sidenav-main">
+    <div class="scrollbar-inner">
+        <!-- Brand -->
+        <div class="sidenav-header mt-5 pt-3 align-items-center">
+            <div class="d-flex flex-column align-items-center">
+                <div class="sidenav-logo-container mb-1">
+                    <i class="fas fa-camera-retro fa-2x text-primary"></i>
+                </div>
+                <a class="navbar-brand p-0" href="/">
+                    <h2 class="sidenav-brand-text">FaceAttend</h2>
+                </a>
+            </div>
+        </div>
+        <div class="navbar-inner">
+            <!-- Collapse -->
+            <div class="" id="sidenav-collapse-main">
+                <!-- Nav items -->
+                <ul class="navbar-nav mt-2">
+                    <li class="nav-item">
+                        <a {{# ifCond title '==' "Dashboard" }} class="nav-link active" {{else}} class="nav-link"
+                            {{/ifCond}} href="/user/dashboard">
+                            <i class="ni ni-tv-2 text-primary"></i>
+                            <span class="nav-link-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a {{# ifCond title '==' "Classes" }} class="nav-link active" {{else}} class="nav-link"
+                            {{/ifCond}} href="/classroom/teacher-classrooms">
+                            <i class="ni ni-building text-info"></i>
+                            <span class="nav-link-text">Classrooms</span>
+                        </a>
+                    </li>
+                    {{#ifEquals user.who "2"}}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/user/allStudents">
+                            <i class="ni ni-single-02 text-success"></i>
+                            <span class="nav-link-text">Students</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a {{# ifCond title '==' "All Lecturers" }} class="nav-link active" {{else}} class="nav-link"
+                            {{/ifCond}} href="/user/allLecturers">
+                            <i class="ni ni-hat-3 text-orange"></i>
+                            <span class="nav-link-text">Lecturers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a {{# ifCond title '==' "All Courses" }} class="nav-link active" {{else}} class="nav-link"
+                            {{/ifCond}} href="/courses/all-courses">
+                            <i class="ni ni-books text-info"></i>
+                            <span class="nav-link-text">Courses</span>
+                        </a>
+                    </li>
+                    {{/ifEquals}}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/user/defaulterStudents">
+                            <i class="ni ni-badge text-danger"></i>
+                            <span class="nav-link-text">Barring</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a {{# ifCond title '==' "Reports" }} class="nav-link active" {{else}} class="nav-link"
+                            {{/ifCond}} href="/user/reports">
+                            <i class="ni ni-chart-bar-32 text-warning"></i>
+                            <span class="nav-link-text">Reports</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a {{# ifCond title '==' "Timetable Management" }} class="nav-link active" {{else}} class="nav-link"
+                            {{/ifCond}} href="/user/timetable">
+                            <i class="ni ni-calendar-grid-58 text-primary"></i>
+                            <span class="nav-link-text">Timetable</span>
+                        </a>
+                    </li>
+                    {{#ifEquals user.who "2"}}
+                    <li class="nav-item">
+                        <a {{# ifCond title '==' "Leave Applications" }} class="nav-link active" {{else}} class="nav-link"
+                            {{/ifCond}} href="/user/standalone-demo/lecturer-leaves">
+                            <i class="ni ni-time-alarm text-info"></i>
+                            <span class="nav-link-text">Leave</span>
+                        </a>
+                    </li>
+                    {{/ifEquals}}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/user/profile">
+                            <i class="ni ni-circle-08 text-primary"></i>
+                            <span class="nav-link-text">Profile</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/user/logout">
+                            <i class="ni ni-user-run text-dark"></i>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <button type="button" id="sidebarCollapse" class="btn btn-primary">
+        <i class="fas fa-align-left"></i>
+        <span></span>
+    </button>
+</nav>

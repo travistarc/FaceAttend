@@ -1,0 +1,554 @@
+{{> user-sidenav title="Classes" }}
+
+<!-- Main content -->
+<div class="main-content" id="panel">
+    <!-- Topnav -->
+    <div class="container-fluid py-3 bg-primary top-padding" style="border-bottom:0.0625rem solid #e9ecef33 !important;" >
+        <div class="row align-items-center">
+            <div class="col col-lg-auto text-center text-sm-left">
+                <h5 style="font-family:'Montserrat', sans-serif; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;" class="h2 text-white d-inline-block mb-0 custom-heading">Classrooms</h5>
+            </div>
+            <div class="mx-auto mb-0 text-center"> 
+                {{#if errorMsg}}
+                    <div class="alert alert-danger fade show " role="alert">
+                    <span class="alert-text mr-2">
+                        {{errorMsg}}
+                    </span>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                {{else if successMsg}}
+                <div class="alert alert-success fade show " role="alert">
+                    <span class="alert-icon"><i class="ni ni-like-2"></i></span>
+                    <span class="alert-text mr-2"><strong>Success!</strong>
+                        {{successMsg}}
+                    </span>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <br>
+                {{/if}}
+            </div>
+            <div class="col-right ml-auto mr-3 d-sm-block">
+                <div class="media align-items-center">
+                    <span class="avatar avatar-sm rounded-circle" style="overflow: visible; display: flex; align-items: center; justify-content: center;">
+                        <img alt="" src="/assets/uploads/{{this.user.rollnumber}}.jpg" 
+                             style="width: 40px; height: 40px; object-fit: cover; border: 2px solid white; border-radius: 50% !important; box-shadow: 0 0 10px rgba(0,0,0,0.15);"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <span class="avatar avatar-sm rounded-circle bg-primary text-white" 
+                              style="display: none; width: 40px; height: 40px; align-items: center; justify-content: center; border: 2px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.15); font-weight: bold;">
+                            {{firstChar this.user.name}}
+                        </span>
+                    </span>
+                    <div class="media-body ml-2 d-none d-lg-block">
+                        <h4 class="mb-0" style="color: white; font-family:'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.3px;">Welcome, <span class="font-weight-bold">{{this.user.name}}</span></h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Header -->
+    <div class="header bg-primary pb-6">
+        <div class="container-fluid">
+            <div class="header-body">
+                <div class="row align-items-center py-4">
+                    <div class="col text-center text-sm-right">
+                        <form method="POST" action="../classroom/join-class">
+                            <div class="form-group d-inline-block mr-2 mr-sm-0">
+                                <div style="width:170px;" class="input-group mx-auto mr-sm-1">
+                                    <input style="height:30px" class="form-control" name="classCode" type="text" placeholder="Enter classroom code">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-neutral"
+                                style="background-color: white;color:#5E72E4"><i
+                                    class="fas fa-plus text-primary mr-2"></i>Join classroom</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Card stats -->
+                <div class="row">
+
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card card-stats">
+                            <!-- Card body -->
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col">
+                                                                <h5 class="card-title text-uppercase text-muted mb-0">Classroom Joined</h5>
+                                        <span class="h2 font-weight-bold mb-0">{{totStuClass}}</span>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div
+                                            class="icon icon-shape bg-gradient-orange text-white rounded-circle shadow">
+                                            <i class="ni ni-chart-pie-35"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card card-stats">
+                            <!-- Card body -->
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col">
+                                        <h5 class="card-title text-uppercase text-muted mb-0">Total Classes<br>attended
+                                        </h5>
+                                        <span class="h2 font-weight-bold mb-0">{{totLec}}</span>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="icon icon-shape bg-gradient-green text-white rounded-circle shadow">
+                                            <i class="ni ni-money-coins"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card card-stats">
+                            <!-- Card body -->
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col">
+
+                                                                <h5 class="card-title text-uppercase text-muted mb-0">Average Attendance</h5>
+                                        {{# ifCond attendance '==' -1}}
+                                        <span class="h2 font-weight-bold mb-0">0%</span>
+                                        {{else}}
+                                        <span class="h2 font-weight-bold mb-0">{{attendance}}%</span>
+                                        {{/ifCond}}
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="icon icon-shape bg-gradient-info text-white rounded-circle shadow">
+                                            <i class="ni ni-chart-bar-32"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Page content -->
+    <div class="container-fluid mt--5">
+        <div class="row">
+            {{#each classrooms}}
+            <div class="col-xl-4">
+                <div class="card">
+                    <div class="card-header border-0">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h3 class="mb-0">{{name}}</h3>
+                                <div style="padding-left: 5px;"> - by <bold>{{teacher}}</bold>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-items-center table-flush">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th scope="col" style="padding-left: 50px;">Classes</th>
+                                    <th scope="col">
+                                        <div style="padding-left: 70px;">Attendance</div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div style="padding-left: 40px;">{{studentDetails.counts}} / {{totLec}}</div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center" style="padding-left: 20px;">
+                                            <span class="mr-2">{{studentDetails.percent}}%</span>
+                                            <div>
+                                                <div class="progress">
+                                                    <div class="progress-bar bg-gradient-danger" role="progressbar"
+                                                        aria-valuenow="{{studentDetails.percent}}" aria-valuemin="0"
+                                                        aria-valuemax="100" style="width: {{studentDetails.percent}}%;">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer py-3">
+                        <div class="text-center">
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="openLectureHistory('{{_id}}', '{{name}}', '{{classCode}}')">
+                                <i class="fas fa-history mr-1"></i>
+                                View Class History
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {{/each}}
+        </div>
+    </div>
+</div>
+
+<!-- Profile Upload Tip Modal -->
+{{#if showProfileTip}}
+<div class="modal fade" id="profileTipModal" tabindex="-1" role="dialog" aria-labelledby="profileTipModalLabel" aria-hidden="true" data-backdrop="false">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="profileTipModalLabel">
+          <i class="ni ni-camera-compact text-info mr-2"></i>
+          Welcome to FaceAttend!
+        </h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="text-center">
+          <div class="icon icon-shape icon-shape-info rounded-circle mb-4">
+            <i class="ni ni-single-02"></i>
+          </div>
+          <h4 class="mb-3">Upload Your Profile Picture</h4>
+          <p class="text-muted">To get the most out of our facial recognition attendance system, we recommend uploading a clear profile picture. This will help ensure accurate attendance tracking in your classes.</p>
+          
+          <div class="alert alert-info mt-4">
+            <div class="text-left">
+              <strong>Quick tips:</strong>
+              <ul class="mb-0 mt-2">
+                <li>Use a clear, well-lit photo</li>
+                <li>Make sure your face is clearly visible</li>
+                <li>Name the file as your Student ID (e.g., 2308060.jpg)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-secondary" onclick="dismissProfileTip()">Maybe Later</button>
+        <a href="/user/upload" class="btn btn-info">
+          <i class="ni ni-camera-compact mr-2"></i>Upload Now
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{{/if}}
+
+<!-- Lecture History Modal -->
+<div class="modal fade" id="lectureHistoryModal" tabindex="-1" role="dialog" aria-labelledby="lectureHistoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="lectureHistoryModalLabel">
+                    <i class="fas fa-history mr-2"></i>
+                    <span id="modalClassName">Class History</span>
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Loading Spinner -->
+                <div id="loadingSpinner" class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <p class="mt-2">Loading class history...</p>
+                </div>
+                
+                <!-- Statistics Cards -->
+                <div id="statsSection" style="display: none;">
+                    <div class="row mb-4">
+                        <div class="col-6 col-md-3">
+                            <div class="card card-stats mb-2">
+                                <div class="card-body py-3">
+                                    <div class="text-center">
+                                        <h6 class="text-muted mb-1">Total</h6>
+                                        <span class="h4 font-weight-bold" id="totalLectures">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="card card-stats mb-2">
+                                <div class="card-body py-3">
+                                    <div class="text-center">
+                                        <h6 class="text-muted mb-1">Present</h6>
+                                        <span class="h4 font-weight-bold text-success" id="presentCount">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="card card-stats mb-2">
+                                <div class="card-body py-3">
+                                    <div class="text-center">
+                                        <h6 class="text-muted mb-1">Absent</h6>
+                                        <span class="h4 font-weight-bold text-danger" id="absentCount">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="card card-stats mb-2">
+                                <div class="card-body py-3">
+                                    <div class="text-center">
+                                        <h6 class="text-muted mb-1">Percentage</h6>
+                                        <span class="h4 font-weight-bold" id="attendancePercentage">0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Lecture History Table -->
+                <div id="lectureTable" style="display: none;">
+                    <div class="table-responsive">
+                        <table class="table align-items-center table-flush">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th scope="col">Date & Time</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Detected At</th>
+                                </tr>
+                            </thead>
+                            <tbody id="lectureTableBody">
+                                <!-- Lecture data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Empty State -->
+                <div id="emptyState" style="display: none;" class="text-center py-4">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No class found</h5>
+                    <p class="text-muted">No class records available for this classroom yet.</p>
+                </div>
+                
+                <!-- Error State -->
+                <div id="errorState" style="display: none;" class="text-center py-4">
+                    <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                    <h5 class="text-danger">Error Loading Data</h5>
+                    <p class="text-muted" id="errorMessage">An error occurred while loading class history.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function openLectureHistory(classId, className, classCode) {
+    // Set modal title
+    document.getElementById('modalClassName').textContent = className + ' - Class History';
+    
+    // Show modal
+    $('#lectureHistoryModal').modal('show');
+    
+    // Reset states
+    showLoading();
+    
+    // Fetch lecture history data
+    fetch(`/api/lecture-history/${classId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                displayLectureHistory(data);
+            } else {
+                showError(data.error || 'Failed to load lecture history');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showError('Network error occurred while loading data');
+        });
+}
+
+function showLoading() {
+    document.getElementById('loadingSpinner').style.display = 'block';
+    document.getElementById('statsSection').style.display = 'none';
+    document.getElementById('lectureTable').style.display = 'none';
+    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('errorState').style.display = 'none';
+}
+
+function showError(message) {
+    document.getElementById('loadingSpinner').style.display = 'none';
+    document.getElementById('statsSection').style.display = 'none';
+    document.getElementById('lectureTable').style.display = 'none';
+    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('errorState').style.display = 'block';
+    document.getElementById('errorMessage').textContent = message;
+}
+
+function displayLectureHistory(data) {
+    document.getElementById('loadingSpinner').style.display = 'none';
+    
+    if (data.lectures && data.lectures.length > 0) {
+        // Show statistics
+        document.getElementById('totalLectures').textContent = data.totalLectures || 0;
+        document.getElementById('presentCount').textContent = data.presentCount || 0;
+        document.getElementById('absentCount').textContent = data.absentCount || 0;
+        
+        const percentage = data.attendancePercentage || 0;
+        const percentageElement = document.getElementById('attendancePercentage');
+        percentageElement.textContent = percentage + '%';
+        
+        // Color code the percentage
+        percentageElement.className = 'h4 font-weight-bold ' + (percentage >= 75 ? 'text-success' : 'text-warning');
+        
+        document.getElementById('statsSection').style.display = 'block';
+        
+        // Populate lecture table
+        const tbody = document.getElementById('lectureTableBody');
+        tbody.innerHTML = '';
+        
+        data.lectures.forEach(lecture => {
+            const row = document.createElement('tr');
+            
+            let statusBadge;
+            if (lecture.status === 'Present') {
+                statusBadge = '<span class="badge badge-success"><i class="fas fa-check mr-1"></i>Present</span>';
+            } else if (lecture.status === 'Late') {
+                statusBadge = '<span class="badge badge-danger"><i class="fas fa-clock mr-1"></i>Late</span>';
+            } else if (lecture.status === 'On Leave') {
+                statusBadge = '<span class="badge badge-info"><i class="fas fa-plane mr-1"></i>On Leave</span>';
+            } else {
+                statusBadge = '<span class="badge badge-danger"><i class="fas fa-times mr-1"></i>Absent</span>';
+            }
+                
+            let detectedTime;
+            if (lecture.status === 'Present' && lecture.detectedTime !== '-') {
+                detectedTime = `<span class="text-success">${lecture.detectedTime}</span>`;
+            } else if (lecture.status === 'Late' && lecture.detectedTime !== '-') {
+                detectedTime = `<span class="text-danger">${lecture.detectedTime}</span>`;
+            } else if (lecture.status === 'On Leave' && lecture.detectedTime !== '-') {
+                detectedTime = `<span class="text-info">${lecture.detectedTime}</span>`;
+            } else {
+                detectedTime = '<span class="text-muted">-</span>';
+            }
+            
+            row.innerHTML = `
+                <td>
+                    <span class="text-sm font-weight-bold">${lecture.date}</span>
+                </td>
+                <td>${statusBadge}</td>
+                <td>${detectedTime}</td>
+            `;
+            
+            tbody.appendChild(row);
+        });
+        
+        document.getElementById('lectureTable').style.display = 'block';
+    } else {
+        // Show empty state
+        document.getElementById('emptyState').style.display = 'block';
+    }
+}
+
+{{#if showProfileTip}}
+// Show profile tip modal on page load
+$(document).ready(function() {
+    setTimeout(function() {
+        $('#profileTipModal').modal('show');
+    }, 1500); // Show after 1.5 second delay for better UX on classes page
+});
+
+// Function to dismiss the profile tip
+function dismissProfileTip() {
+    $.ajax({
+        url: '/user/dismiss-profile-tip',
+        method: 'POST',
+        success: function(response) {
+            if (response.success) {
+                $('#profileTipModal').modal('hide');
+            }
+        },
+        error: function() {
+            console.error('Failed to dismiss profile tip');
+            $('#profileTipModal').modal('hide'); // Hide anyway
+        }
+    });
+}
+
+// Also dismiss when modal is closed via X button
+$('#profileTipModal').on('hidden.bs.modal', function() {
+    if (!$(this).data('dismissed')) {
+        $(this).data('dismissed', true);
+        dismissProfileTip();
+    }
+});
+{{/if}}
+</script>
+
+<style>
+    /* Ensure all stats cards have the same height */
+    .card-stats {
+        height: 140px;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .card-stats .card-body {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        min-height: 108px;
+        padding: 1.5rem;
+        position: relative;
+    }
+    
+    .card-stats .card-title {
+        line-height: 1.2;
+        min-height: 2.4em; /* Ensures space for 2 lines of text */
+        padding-right: 60px; /* Space for icon */
+    }
+    
+    .card-stats .col {
+        padding-right: 0;
+    }
+    
+    /* Position icons in top right corner */
+    .card-stats .col-auto {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+    }
+    
+    .card-stats .icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .card-stats .icon i {
+        font-size: 1.25rem;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .card-stats {
+            margin-bottom: 1rem;
+        }
+    }
+</style>

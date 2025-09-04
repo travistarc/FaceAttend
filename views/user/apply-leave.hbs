@@ -1,0 +1,242 @@
+{{> header}}
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-8 col-lg-8 col-md-10 px-5">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">Apply for Leave</h1>
+                        <p class="text-lead text-white">Submit a leave application with supporting documents</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-transparent">
+                        <h3 class="mb-0">Leave Application Form</h3>
+                    </div>
+                    <div class="card-body">
+                        {{#if error}}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            {{#each error}}
+                            <span class="alert-inner--text">{{this}}</span><br>
+                            {{/each}}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        {{/if}}
+                        {{#if success}}
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            {{#each success}}
+                            <span class="alert-inner--text">{{this}}</span><br>
+                            {{/each}}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        {{/if}}
+                        <form action="/leave/apply" method="POST" enctype="multipart/form-data">
+                            <div class="form-group">
+                                <label for="classSelect" class="form-control-label">Select Class</label>
+                                <select class="form-control" id="classSelect" name="classId" required>
+                                    <option value="" selected disabled>Choose a class</option>
+                                    {{#each classes}}
+                                    <option value="{{_id}}">{{name}}</option>
+                                    {{/each}}
+                                </select>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="fromDate" class="form-control-label">From Date</label>
+                                        <input class="form-control" type="date" id="fromDate" name="fromDate" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="toDate" class="form-control-label">To Date</label>
+                                        <input class="form-control" type="date" id="toDate" name="toDate" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="reason" class="form-control-label">Reason for Leave</label>
+                                <select class="form-control" id="reason" name="reason" required>
+                                    <option value="" selected disabled>Select a reason</option>
+                                    <option value="Medical">Medical</option>
+                                    <option value="Family Emergency">Family Emergency</option>
+                                    <option value="Personal">Personal</option>
+                                    <option value="Sports Event">Sports Event</option>
+                                    <option value="Academic">Academic</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group" id="otherReasonGroup" style="display: none;">
+                                <label for="otherReason" class="form-control-label">Specify Other Reason</label>
+                                <textarea class="form-control" id="otherReason" name="otherReason" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="explanation" class="form-control-label">Detailed Explanation</label>
+                                <textarea class="form-control" id="explanation" name="explanation" rows="3" required></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="document" class="form-control-label">Supporting Document</label>
+                                <input type="file" id="document" name="document" accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
+                                <button type="button" class="btn btn-outline-primary btn-block" id="documentBrowseBtn">
+                                    <i class="ni ni-cloud-upload-96 mr-2"></i>Browse Documents
+                                </button>
+                                <div id="documentSelectedFile" class="mt-2" style="display: none;">
+                                    <div class="alert alert-info">
+                                        <i class="ni ni-check-bold mr-2"></i>
+                                        <span id="documentFileName"></span>
+                                    </div>
+                                </div>
+                                <small class="form-text text-muted">Please upload supporting documents (PDF, JPG, PNG only, max 10MB).</small>
+                                <div class="invalid-feedback" id="documentError" style="display: none;"></div>
+                            </div>
+                            
+                            <div class="form-group mt-4">
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" class="custom-control-input" id="declaration" name="declaration" required>
+                                    <label class="custom-control-label" for="declaration">I hereby declare that all the information provided is true and accurate to the best of my knowledge.</label>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-6">
+                                    <a href="/leave/my-applications" class="btn btn-secondary">Cancel</a>
+                                </div>
+                                <div class="col-6 text-right">
+                                    <button type="submit" class="btn btn-primary">Submit Application</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Show/hide other reason text area based on reason selection
+        const reasonSelect = document.getElementById('reason');
+        const otherReasonGroup = document.getElementById('otherReasonGroup');
+        const otherReason = document.getElementById('otherReason');
+        
+        reasonSelect.addEventListener('change', function() {
+            if (this.value === 'Other') {
+                otherReasonGroup.style.display = 'block';
+                otherReason.setAttribute('required', 'required');
+            } else {
+                otherReasonGroup.style.display = 'none';
+                otherReason.removeAttribute('required');
+            }
+        });
+        
+        // Document upload handling
+        const documentInput = document.getElementById('document');
+        const documentBrowseBtn = document.getElementById('documentBrowseBtn');
+        const documentSelectedFile = document.getElementById('documentSelectedFile');
+        const documentFileName = document.getElementById('documentFileName');
+        const documentError = document.getElementById('documentError');
+
+        documentBrowseBtn.addEventListener('click', function() {
+            documentInput.click();
+        });
+        
+        // Update file input to show selected filename and validate
+        documentInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            clearDocumentError();
+            
+            if (!file) {
+                documentSelectedFile.style.display = 'none';
+                return;
+            }
+            
+            const validation = validateDocument(file);
+            if (!validation.success) {
+                showDocumentError(validation.message);
+                resetDocumentForm();
+                return;
+            }
+            
+            // Show file name and size
+            const fileSize = (file.size / 1024 / 1024).toFixed(2);
+            documentFileName.textContent = `${file.name} (${fileSize} MB)`;
+            documentSelectedFile.style.display = 'block';
+        });
+
+        function validateDocument(file) {
+            // Validate file size (10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                return { success: false, message: 'File size must be less than 10MB. Please choose a smaller file.' };
+            }
+            
+            // Validate file type
+            const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+            if (!allowedTypes.includes(file.type)) {
+                return { success: false, message: 'Invalid file type. Please upload PDF, JPG, or PNG files only.' };
+            }
+
+            return { success: true, message: 'File is valid' };
+        }
+
+        function showDocumentError(message) {
+            documentError.textContent = message;
+            documentError.style.display = 'block';
+            documentInput.classList.add('is-invalid');
+        }
+
+        function clearDocumentError() {
+            documentError.style.display = 'none';
+            documentInput.classList.remove('is-invalid');
+        }
+
+        function resetDocumentForm() {
+            documentSelectedFile.style.display = 'none';
+            documentInput.value = '';
+        }
+        
+        // Date validation
+        const fromDateInput = document.getElementById('fromDate');
+        const toDateInput = document.getElementById('toDate');
+        
+        fromDateInput.addEventListener('change', validateDates);
+        toDateInput.addEventListener('change', validateDates);
+        
+        function validateDates() {
+            const fromDate = new Date(fromDateInput.value);
+            const toDate = new Date(toDateInput.value);
+            
+            if (fromDate > toDate) {
+                toDateInput.setCustomValidity('To Date cannot be earlier than From Date');
+            } else {
+                toDateInput.setCustomValidity('');
+            }
+        }
+    });
+</script> 

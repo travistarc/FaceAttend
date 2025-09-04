@@ -1,0 +1,291 @@
+{{> header}}
+
+<link rel="stylesheet" href="/assets/css/form_style.css" type="text/css">
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-7 py-lg-8 pt-lg-9">
+        <div class="container">
+            <div class="header-body text-center mb-7">
+                <div class="row justify-content-center">
+                    <div class="col-xl-5 col-lg-6 col-md-8 px-5">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">Make Appeal</h1>
+                        <p class="text-lead text-white">Submit an appeal for unbarring in {{className}}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+    <!-- Page content -->
+    <div class="container mt--8 pb-5">
+        <!-- Table -->
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="card bg-secondary border-0">
+                    <div class="card-header bg-transparent">
+                        <div class="text-center">
+                            <h3 style="font-family: 'Montserrat', sans-serif; font-weight: 500;">Appeal Form</h3>
+                            {{#if message}}
+                            <div class="alert {{#if success}}alert-success{{else}}alert-danger{{/if}} mt-3">
+                                <p>{{message}}</p>
+                            </div>
+                            {{/if}}
+                        </div>
+                    </div>
+                    <div class="card-body px-lg-5 py-lg-5">
+                        <form method="POST" action="/classroom/submit-appeal/{{classId}}" enctype="multipart/form-data">
+                            <div class="form-group">
+                                <label class="form-control-label">Reason for Low Attendance <span class="text-danger">*</span></label>
+                                <div class="input-group input-group-merge input-group-alternative">
+                                    <select class="form-control" name="reason" required>
+                                        <option value="">Select a reason</option>
+                                        <option value="Medical">Medical</option>
+                                        <option value="Family">Family Emergency</option>
+                                        <option value="Technical">Technical Issues</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-control-label">Explanation <span class="text-danger">*</span></label>
+                                <textarea class="form-control form-control-alternative" rows="5" name="explanation" placeholder="Please provide detailed explanation for your appeal..." required></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-control-label">Supporting Documents <span class="text-danger">*</span></label>
+                                <div class="file-upload-wrapper">
+                                    <input type="file" id="documentUpload" name="document" accept=".pdf,.jpg,.jpeg,.png" required style="display: none;">
+                                    <div class="file-upload-display">
+                                        <button type="button" class="btn btn-outline-primary" id="browseBtn">
+                                            <i class="ni ni-cloud-upload-96 mr-2"></i>Browse Files
+                                        </button>
+                                        <span id="selectedFileName" class="ml-3 text-success" style="display: none;"></span>
+                                    </div>
+                                    <small class="form-text text-muted mt-2">
+                                        <i class="ni ni-bullet-list-67 mr-1"></i>Upload supporting documents (PDF, JPEG, PNG - Max size: 10MB)
+                                        <br><strong>Required:</strong> Medical certificates, official letters, or other proof documents
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary mt-4" id="submitBtn">Submit Appeal</button>
+                                <a href="/classroom/defaulterClasses" class="btn btn-secondary mt-4 ml-2">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .file-upload-wrapper {
+        margin-top: 8px;
+    }
+    
+    .file-upload-display {
+        display: flex;
+        align-items: center;
+        padding: 10px 0;
+        border: 2px dashed #dee2e6;
+        border-radius: 8px;
+        background-color: #f8f9fe;
+        transition: all 0.3s ease;
+    }
+    
+    .file-upload-display:hover {
+        border-color: #5e72e4;
+        background-color: #f1f4ff;
+    }
+    
+    .file-upload-display.has-file {
+        border-color: #2dce89;
+        background-color: #f0fdf4;
+    }
+    
+    #browseBtn {
+        margin-left: 15px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 0.875rem;
+    }
+    
+    #selectedFileName {
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    
+    #selectedFileName.file-selected {
+        color: #2dce89 !important;
+    }
+    
+    .file-upload-display.error {
+        border-color: #f5365c !important;
+        background-color: #fff5f5 !important;
+    }
+    
+    .required-asterisk {
+        color: #f5365c;
+        font-weight: bold;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.getElementById('documentUpload');
+        const browseBtn = document.getElementById('browseBtn');
+        const selectedFileName = document.getElementById('selectedFileName');
+        const fileUploadDisplay = document.querySelector('.file-upload-display');
+        
+        // Browse button click handler
+        browseBtn.addEventListener('click', function() {
+            fileInput.click();
+        });
+        
+        // File selection handler
+        fileInput.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const file = e.target.files[0];
+                const fileName = file.name;
+                const fileSize = (file.size / 1024 / 1024).toFixed(2); // Convert to MB
+                
+                // Validate file type
+                const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert('Please select a PDF, JPEG, or PNG file.');
+                    fileInput.value = '';
+                    selectedFileName.style.display = 'none';
+                    fileUploadDisplay.classList.remove('has-file');
+                    return;
+                }
+                
+                // Validate file size (10MB limit)
+                if (file.size > 10 * 1024 * 1024) {
+                    alert('File size must be less than 10MB.');
+                    fileInput.value = '';
+                    selectedFileName.style.display = 'none';
+                    fileUploadDisplay.classList.remove('has-file');
+                    return;
+                }
+                
+                selectedFileName.textContent = `${fileName} (${fileSize} MB)`;
+                selectedFileName.style.display = 'inline';
+                selectedFileName.classList.add('file-selected');
+                fileUploadDisplay.classList.add('has-file');
+            } else {
+                selectedFileName.style.display = 'none';
+                selectedFileName.classList.remove('file-selected');
+                fileUploadDisplay.classList.remove('has-file');
+            }
+        });
+        
+        // Form submission validation
+        const form = document.querySelector('form');
+        console.log('Form found:', form);
+        
+        // Additional submit button click handler as backup
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.addEventListener('click', function(e) {
+            console.log('Submit button clicked');
+            if (!fileInput.files || fileInput.files.length === 0) {
+                console.log('No file - preventing submission via button click');
+                e.preventDefault();
+                e.stopPropagation();
+                alert('Please upload a supporting document before submitting your appeal.');
+                return false;
+            }
+        });
+        
+        form.addEventListener('submit', function(e) {
+            console.log('Form submission triggered');
+            console.log('File input files:', fileInput.files);
+            console.log('File input files length:', fileInput.files ? fileInput.files.length : 'null');
+            
+            if (!fileInput.files || fileInput.files.length === 0) {
+                console.log('No file selected - preventing submission');
+                e.preventDefault();
+                e.stopPropagation();
+                
+                fileUploadDisplay.classList.add('error');
+                selectedFileName.textContent = 'Please select a supporting document';
+                selectedFileName.style.display = 'inline';
+                selectedFileName.style.color = '#f5365c';
+                
+                // Create and show custom error message
+                let errorDiv = document.querySelector('.file-upload-error');
+                if (!errorDiv) {
+                    errorDiv = document.createElement('div');
+                    errorDiv.className = 'alert alert-danger mt-2 file-upload-error';
+                    errorDiv.innerHTML = '<strong>Error:</strong> Please upload a supporting document before submitting your appeal.';
+                    fileUploadDisplay.parentNode.appendChild(errorDiv);
+                }
+                
+                alert('Please upload a supporting document before submitting your appeal.');
+                browseBtn.focus();
+                
+                // Remove error styling after 5 seconds
+                setTimeout(() => {
+                    fileUploadDisplay.classList.remove('error');
+                    selectedFileName.style.display = 'none';
+                    selectedFileName.style.color = '';
+                    if (errorDiv) {
+                        errorDiv.remove();
+                    }
+                }, 5000);
+                
+                return false;
+            }
+            
+            console.log('File validation passed - submitting form');
+        });
+        
+        // Drag and drop functionality
+        fileUploadDisplay.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            fileUploadDisplay.style.borderColor = '#5e72e4';
+        });
+        
+        fileUploadDisplay.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            fileUploadDisplay.style.borderColor = '#dee2e6';
+        });
+        
+        fileUploadDisplay.addEventListener('drop', function(e) {
+            e.preventDefault();
+            fileUploadDisplay.style.borderColor = '#dee2e6';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                
+                // Validate file type and size for drag and drop
+                const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert('Please select a PDF, JPEG, or PNG file.');
+                    return;
+                }
+                
+                if (file.size > 10 * 1024 * 1024) {
+                    alert('File size must be less than 10MB.');
+                    return;
+                }
+                
+                fileInput.files = files;
+                // Trigger change event
+                const event = new Event('change', { bubbles: true });
+                fileInput.dispatchEvent(event);
+            }
+        });
+    });
+</script> 

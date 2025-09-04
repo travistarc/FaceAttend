@@ -1,0 +1,226 @@
+{{> header}}
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-8 col-lg-8 col-md-10 px-5">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">Leave Application Details</h1>
+                        <p class="text-lead text-white">View leave application information</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-transparent">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h6 class="text-uppercase text-muted ls-1 mb-1">Application #{{leave._id}}</h6>
+                                <h3 class="mb-0">Leave Application Status: 
+                                    <span class="badge badge-pill badge-{{getStatusBadge leave.status}}">
+                                        {{#ifEquals leave.status 'pending'}}Pending{{/ifEquals}}
+                                        {{#ifEquals leave.status 'approved'}}Approved{{/ifEquals}}
+                                        {{#ifEquals leave.status 'rejected'}}Rejected{{/ifEquals}}
+                                    </span>
+                                </h3>
+                            </div>
+                            <div class="col text-right">
+                                <span class="text-muted">Submitted: {{formatDate leave.createdAt}}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {{#if error}}
+                    <div class="alert alert-danger alert-dismissible fade show mx-4" role="alert">
+                        {{#each error}}
+                        <span class="alert-inner--text">{{this}}</span><br>
+                        {{/each}}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    {{/if}}
+                    {{#if success}}
+                    <div class="alert alert-success alert-dismissible fade show mx-4" role="alert">
+                        {{#each success}}
+                        <span class="alert-inner--text">{{this}}</span><br>
+                        {{/each}}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    {{/if}}
+                    
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label class="form-control-label">Student Name</label>
+                                    <p class="form-control-plaintext">{{leave.studentName}}</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label class="form-control-label">Student ID</label>
+                                    <p class="form-control-plaintext">{{leave.studentRollno}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    <label class="form-control-label">Class</label>
+                                    <p class="form-control-plaintext">{{leave.className}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-lg-4">
+                                <div class="form-group">
+                                    <label class="form-control-label">From Date</label>
+                                    <p class="form-control-plaintext">{{formatDate leave.fromDate}}</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="form-group">
+                                    <label class="form-control-label">To Date</label>
+                                    <p class="form-control-plaintext">{{formatDate leave.toDate}}</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="form-group">
+                                    <label class="form-control-label">Duration</label>
+                                    <p class="form-control-plaintext">{{calculateDuration leave.fromDate leave.toDate}} days</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    <label class="form-control-label">Reason</label>
+                                    <p class="form-control-plaintext">{{leave.reason}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    <label class="form-control-label">Detailed Explanation</label>
+                                    <p class="form-control-plaintext">{{leave.explanation}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {{#if leave.documentUrl}}
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    <label class="form-control-label">Supporting Document</label>
+                                    <br>
+                                    <a href="{{leave.documentUrl}}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="ni ni-cloud-download-95"></i> View Document
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {{/if}}
+                        
+                        {{#if leave.response}}
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    <label class="form-control-label">Response</label>
+                                    <p class="form-control-plaintext">{{leave.response}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {{/if}}
+                        
+                        {{#if leave.respondedBy}}
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label class="form-control-label">Responded By</label>
+                                    <p class="form-control-plaintext">{{leave.respondedBy.name}}</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label class="form-control-label">Responded On</label>
+                                    <p class="form-control-plaintext">{{formatDate leave.respondedAt}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="h3 mb-0">Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        {{#if isTeacher}}
+                        {{#ifEquals leave.status 'pending'}}
+                        <form method="POST" action="/leave/respond/{{leave._id}}" id="responseForm">
+                            <div class="form-group">
+                                <label class="form-control-label">Response</label>
+                                <textarea class="form-control" name="response" rows="3" placeholder="Provide your response..." required></textarea>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between">
+                                <button type="submit" name="action" value="approve" class="btn btn-success">
+                                    <i class="ni ni-check-bold"></i> Approve
+                                </button>
+                                <button type="submit" name="action" value="reject" class="btn btn-danger">
+                                    <i class="ni ni-fat-remove"></i> Reject
+                                </button>
+                            </div>
+                        </form>
+                        {{else}}
+                        <div class="alert alert-info">
+                            <strong>Status:</strong> This application has been {{leave.status}}.
+                        </div>
+                        {{/ifEquals}}
+                        {{/if}}
+                        
+                        <div class="mt-4">
+                            {{#if isTeacher}}
+                            <a href="/leave/manage" class="btn btn-outline-primary btn-block">
+                                <i class="ni ni-bold-left"></i> Back to Manage Applications
+                            </a>
+                            {{else}}
+                            <a href="/leave/my-applications" class="btn btn-outline-primary btn-block">
+                                <i class="ni ni-bold-left"></i> Back to My Applications
+                            </a>
+                            {{/if}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{> footer}} 

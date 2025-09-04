@@ -1,0 +1,241 @@
+{{> header}}
+
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-8 col-lg-8 col-md-10 px-5">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">Upload an image</h1>
+                        <p class="text-lead text-white">Please upload an image which contains your face clearly for training the face recognition model</p>
+                        <p class="text-white">Note: The uploaded image will also be used as your default profile picture</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+    <!-- Page content -->
+    <div class="container mt--6 pb-5">
+        <!-- Table -->
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="card bg-secondary border-0">
+                    <div class="card-header">
+                        <h3 class="mb-0">Image Upload Requirements</h3>
+                    </div>
+                    <div class="card-body px-lg-5 py-lg-5">
+                        <div class="text-center mb-4">
+                            <p class="mb-3">For best results, please ensure your upload meets these requirements:</p>
+                            <ul class="text-left">
+                                <li>Image name should be <strong>yourStudentID.jpg</strong></li>
+                                <li>Face should be clearly visible and centered in the image</li>
+                                <li>Good lighting conditions (avoid backlighting or very dim lighting)</li>
+                                <li>Neutral facial expression looking directly at the camera</li>
+                            </ul>
+                            {{#if hasErrors}}
+                            <div class="alert alert-danger mt-3">
+                                {{# each messages}}
+                                <p>{{this}}</p>
+                                {{/each}}
+                            </div>
+                            {{/if}}
+                        </div>
+                        <form method="POST" enctype="multipart/form-data" action="/user/upload" id="uploadForm">
+                            <div class="form-group">
+                                <label for="photo" class="form-control-label">Select Image <span class="text-danger">*</span></label>
+                                <div class="file-upload-wrapper">
+                                    <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png" required style="display: none;">
+                                    <button type="button" class="btn btn-outline-primary btn-block" id="browseBtn">
+                                        <i class="ni ni-cloud-upload-96 mr-2"></i>Browse Photos
+                                    </button>
+                                    <div id="selectedFile" class="mt-2" style="display: none;">
+                                        <div class="alert alert-info">
+                                            <i class="ni ni-check-bold mr-2"></i>
+                                            <span id="fileName"></span>
+                                        </div>
+                                    </div>
+                                    <small class="form-text text-muted">JPG, JPEG, or PNG images only (Max 10MB)</small>
+                                    <div id="fileError" class="invalid-feedback" style="display: none;"></div>
+                                    <div id="filePreview" class="mt-3" style="display: none;">
+                                        <div class="text-center">
+                                            <img id="previewImage" src="" alt="Preview" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+                                            <p class="mt-2 mb-0" id="fileInfo"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary mt-4" id="uploadBtn">Upload</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.file-upload-wrapper {
+    position: relative;
+}
+
+.invalid-feedback {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: #f5365c;
+}
+
+.img-thumbnail {
+    border: 2px solid #dee2e6;
+    border-radius: 0.375rem;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('photo');
+    const browseBtn = document.getElementById('browseBtn');
+    const selectedFile = document.getElementById('selectedFile');
+    const fileName = document.getElementById('fileName');
+    const fileError = document.getElementById('fileError');
+    const filePreview = document.getElementById('filePreview');
+    const previewImage = document.getElementById('previewImage');
+    const fileInfo = document.getElementById('fileInfo');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const uploadForm = document.getElementById('uploadForm');
+
+    // File validation configuration
+    const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+    const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png'];
+    const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png'];
+
+    // Browse button click handler
+    browseBtn.addEventListener('click', function() {
+        fileInput.click();
+    });
+
+    fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        clearError();
+
+        if (!file) {
+            resetForm();
+            return;
+        }
+
+        const validation = validateFile(file);
+        if (!validation.success) {
+            showError(validation.message);
+            resetForm();
+            return;
+        }
+
+        // Show selected file info
+        fileName.textContent = `${file.name} (${formatFileSize(file.size)})`;
+        selectedFile.style.display = 'block';
+        
+        // Show file info
+        const fileSize = formatFileSize(file.size);
+        fileInfo.textContent = `${file.name} (${fileSize})`;
+        
+        // Show preview for images
+        if (file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImage.src = e.target.result;
+                filePreview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    function validateFile(file) {
+        // Check file size
+        if (file.size > MAX_FILE_SIZE) {
+            const maxSizeMB = (MAX_FILE_SIZE / 1024 / 1024).toFixed(1);
+            return { 
+                success: false, 
+                message: `File size exceeds ${maxSizeMB}MB limit. Please choose a smaller file.` 
+            };
+        }
+
+        // Check file type
+        if (!ALLOWED_TYPES.includes(file.type)) {
+            return { 
+                success: false, 
+                message: 'Invalid file type. Only JPG, JPEG, and PNG images are allowed.' 
+            };
+        }
+
+        // Check file extension
+        const fileExtension = file.name.split('.').pop().toLowerCase();
+        if (!ALLOWED_EXTENSIONS.includes(fileExtension)) {
+            return { 
+                success: false, 
+                message: 'Invalid file extension. Only JPG, JPEG, and PNG files are allowed.' 
+            };
+        }
+
+        return { success: true, message: 'File is valid' };
+    }
+
+    function showError(message) {
+        fileError.textContent = message;
+        fileError.style.display = 'block';
+        fileInput.classList.add('is-invalid');
+    }
+
+    function clearError() {
+        fileError.style.display = 'none';
+        fileInput.classList.remove('is-invalid');
+    }
+
+    function resetForm() {
+        selectedFile.style.display = 'none';
+        filePreview.style.display = 'none';
+        fileInput.value = '';
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // Form submission validation
+    uploadForm.addEventListener('submit', function(e) {
+        const file = fileInput.files[0];
+        
+        if (!file) {
+            e.preventDefault();
+            showError('Please select a photo to upload');
+            return false;
+        }
+
+        const validation = validateFile(file);
+        if (!validation.success) {
+            e.preventDefault();
+            showError(validation.message);
+            return false;
+        }
+
+        // Disable submit button to prevent double submission
+        uploadBtn.disabled = true;
+        uploadBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Uploading...';
+    });
+});
+</script>

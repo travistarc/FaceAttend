@@ -1,0 +1,193 @@
+{{> header}}
+
+<div class="wrapper">
+  <!-- Header -->
+  <div class="header bg-gradient-primary py-5 py-lg-6 pt-lg-7">
+    <div class="container">
+      <div class="header-body text-center mb-5">
+        <div class="row justify-content-center">
+          <div class="col-xl-5 col-lg-6 col-md-8 px-5">
+            <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">Lecturer Profile</h1>
+            <p class="text-lead text-white">Manage your account information</p>
+            {{#if success}}
+            <div class="alert alert-success fade show" role="alert">
+              <span class="alert-icon"><i class="ni ni-like-2"></i></span>
+              <span class="alert-text mr-2"><strong>Successfully updated!</strong>
+              </span>
+              <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            <br>
+            {{/if}}
+
+            {{#if msg}}
+            <div class="alert alert-danger">
+              {{msg}}
+            </div>
+            {{/if}}
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div class="separator separator-bottom separator-skew zindex-100">
+      <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+        xmlns="http://www.w3.org/2000/svg">
+        <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+      </svg>
+    </div>
+  </div>
+
+  <div class="container mt--8 pb-5">
+    <div class="row justify-content-center" style="margin-top: 330px;">
+      <div class="card card-profile shadow mt--300">
+        <div class="px-4">
+          <div class="row justify-content-center">
+            <div class="col-lg-4 order-lg-3 text-lg-right align-self-lg-center">
+              <div class="card-profile-actions py-4 mt-lg-0 d-flex flex-column justify-content-center align-items-center" style="margin-top: 50px; gap: 10px; margin-left: 30px;">
+                <button type="button" class="btn btn-sm btn-danger" style="white-space: nowrap;" data-toggle="modal" data-target="#deleteProfileModal">Delete Account</button>
+                <button type="button" class="btn btn-sm btn-primary" style="white-space: nowrap;" data-toggle="modal" data-target="#editProfileModal">Edit Profile</button>
+              </div>
+            </div>
+            <div class="col-lg-4 order-lg-1">
+              <div class="card-profile-stats d-flex justify-content-center" style="margin-top: 50px;">
+                <div id="classroomCount">
+                  <span class="heading" id="totalClassrooms">0</span>
+                  <span class="description">Classrooms</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="text-center mt-4">
+            <div><span>
+                <h3>{{this.user.name}}
+                  <span style="font-size: 16px;">
+                    
+                  </span>
+                </h3>
+              </span></div>
+
+            <div class="h6 font-weight-300"><i class="ni location_pin mr-2"></i>Email: {{this.user.email}}</div>
+            <div class="h6 mt-4"><i class="ni business_briefcase-24 mr-2"></i>
+            {{#ifEquals this.user.who "0"}}Lecturer at{{/ifEquals}}
+            {{#ifEquals this.user.who "2"}}Programme Leader at{{/ifEquals}}
+            </div>
+            <div><i class="ni education_hat mr-2"></i>Tunku Abdul Rahman University of Management and Technology</div>
+          </div>
+          <div class="mt-5 py-5 border-top text-center">
+            <div class="row justify-content-center">
+              <div class="col-lg-9">
+                <p>Welcome, {{this.user.name}}! From this profile page you can update your personal information.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit profile info Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1" role="dialog" aria-labelledby="editProfileModal"
+  aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="" id="exampleModalLabel" style="font-family:'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.3px; color:#5e72e4;">Change your personal details</h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <form method="POST" action="/user/editUserInfo">
+          <div class="form-group">
+            <div class="input-group input-group-merge input-group-alternative mb-3">
+              <div class="input-group-prepend">
+                <span class="input-group-text"><i class="ni ni-circle-08"></i></span>
+              </div>
+              <input class="form-control" name="name" placeholder="Name" type="text" value="{{this.user.name}}"
+                style="{{#if this.user.name}}background-color: rgb(232, 240, 254);{{/if}}" required>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Save changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete profile Modal -->
+<div class="modal fade" id="deleteProfileModal" tabindex="-1" role="dialog" aria-labelledby="deleteProfileModal"
+  aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="" id="exampleModalLabel" style="font-family:'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.3px; color:#5e72e4;">Delete your account</h3>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete your account? This action cannot be undone.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <a href="/user/deleteUser" class="btn btn-danger">Delete Account</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Get total classroom count for lecturer
+  // Get total classroom count for lecturer
+  document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/lecturer/classroom-count')
+      .then(response => response.json())
+      .then(data => {
+        if (data && data.count) {
+          document.getElementById('totalClassrooms').textContent = data.count;
+        }
+      })
+      .catch(error => {
+        console.error('Error fetching classroom count:', error);
+      });
+      
+    // Handle URL parameters for success/error messages
+    const urlParams = new URLSearchParams(window.location.search);
+    const success = urlParams.get('success');
+    const error = urlParams.get('error');
+    
+    if (success === '1') {
+      showAlert('Profile updated successfully!', 'success');
+    } else if (error) {
+      let errorMsg = 'An error occurred';
+      switch(error) {
+        case 'name_required': errorMsg = 'Name is required'; break;
+        case 'update_failed': errorMsg = 'Failed to update profile'; break;
+        case 'delete_failed': errorMsg = 'Failed to delete account'; break;
+        case 'has_classrooms': errorMsg = 'Cannot delete account while managing classrooms'; break;
+      }
+      showAlert(errorMsg, 'danger');
+    }
+  });
+  
+  function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} fade show`;
+    alertDiv.innerHTML = `
+      <span class="alert-icon"><i class="ni ni-${type === 'success' ? 'like-2' : 'support-16'}"></i></span>
+      <span class="alert-text mr-2"><strong>${message}</strong></span>
+      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    `;
+    document.querySelector('.header-body').appendChild(alertDiv);
+  }
+</script> 

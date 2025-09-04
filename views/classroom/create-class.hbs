@@ -1,0 +1,275 @@
+{{> header}}
+
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-7 py-lg-8 pt-lg-9">
+        <div class="container">
+            <div class="header-body text-center mb-7">
+                <div class="row justify-content-center">
+                    <div class="col-xl-5 col-lg-6 col-md-8 px-5">
+                        <h1 class="text-white">Create classroom</h1>
+                        <p class="text-lead text-white">Fill in the course details for your new classroom.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+    <!-- Page content -->
+    <div class="container mt--8 pb-5">
+        <!-- Table -->
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="card bg-secondary border-0">
+                    <div class="card-body px-lg-5 py-lg-5">
+                        <div class="text-center text-muted mb-4">
+                            <small>Fill in the details.</small>
+                            {{#if hasErrors}}
+                            <div class="alert alert-danger">
+                                {{# each messages}}
+                                <p>{{this}}</p>
+                                {{/each}}
+                            </div>
+                            {{/if}}
+                        </div>
+                        <form method="POST" action="../classroom/create-class">
+                            <div class="form-group">
+                                <div class="input-group input-group-merge input-group-alternative mb-3 has-select2">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="ni ni-hat-3"></i></span>
+                                    </div>
+                                    <select class="form-control searchable-dropdown" name="name" required>
+                                        <option value="">Course Name</option>
+                                        {{#each courses}}
+                                        <option value="{{this.courseName}}">{{this.courseName}}</option>
+                                        {{/each}}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group input-group-merge input-group-alternative mb-3">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="ni ni-books"></i></span>
+                                    </div>
+                                    <input class="form-control" name="description" placeholder="Tutorial Group"
+                                        type="textarea" required>
+                                </div>
+                            </div>
+
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary mt-4">Create classroom</button>
+                                <a href="/classroom/teacher-classrooms" class="btn btn-white mt-4">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Select2 for searchable dropdown -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+$(document).ready(function() {
+    $('.searchable-dropdown').each(function() {
+        var $select = $(this);
+        var $inputGroup = $select.closest('.input-group');
+        
+        // Ensure the input group has the proper class
+        $inputGroup.addClass('has-select2');
+        
+        $select.select2({
+            placeholder: "Course Name",
+            allowClear: true,
+            width: '100%',
+            theme: 'default'
+        });
+        
+        // Handle focus events for styling
+        $select.on('select2:open', function() {
+            $inputGroup.addClass('focus');
+        });
+        
+        $select.on('select2:close', function() {
+            $inputGroup.removeClass('focus');
+        });
+    });
+});
+</script>
+
+<style>
+/* Better integration with Argon design input groups */
+.input-group .select2-container {
+    flex: 1 1 auto;
+    width: auto !important;
+}
+
+/* Hide the original select element completely */
+.input-group .form-control.searchable-dropdown {
+    display: none !important;
+}
+
+.input-group .select2-container .select2-selection--single {
+    height: calc(1.5em + 1.25rem + 2px) !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    display: flex !important;
+    align-items: center !important;
+    box-shadow: none !important;
+}
+
+.input-group .select2-container .select2-selection--single .select2-selection__rendered {
+    padding: 0.625rem 2.5rem 0.625rem 0.75rem !important;
+    line-height: 1.5 !important;
+    font-size: 0.875rem !important;
+    color: #525f7f !important;
+    border: none !important;
+    background: transparent !important;
+    font-weight: 400 !important;
+    margin-right: 0 !important;
+}
+
+.input-group .select2-container .select2-selection--single .select2-selection__arrow {
+    height: 100% !important;
+    right: 0.75rem !important;
+    top: 0 !important;
+    width: 20px !important;
+}
+
+/* Position the clear button (×) on the right */
+.input-group .select2-container .select2-selection--single .select2-selection__clear {
+    position: absolute !important;
+    right: 2.5rem !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    font-size: 16px !important;
+    color: #adb5bd !important;
+    cursor: pointer !important;
+    z-index: 10 !important;
+}
+
+.input-group .select2-container .select2-selection--single .select2-selection__clear:hover {
+    color: #6c757d !important;
+}
+
+.input-group .select2-container .select2-selection--single .select2-selection__arrow b {
+    border-color: #adb5bd transparent transparent transparent !important;
+    border-width: 4px 4px 0 4px !important;
+}
+
+.input-group .select2-container--open .select2-selection--single .select2-selection__arrow b {
+    border-color: transparent transparent #adb5bd transparent !important;
+    border-width: 0 4px 4px 4px !important;
+}
+
+/* Ensure the input group styling matches exactly */
+.input-group.has-select2 {
+    background-color: #fff !important;
+    border: 1px solid #cad1d7 !important;
+    border-radius: 0.375rem !important;
+    transition: all 0.2s cubic-bezier(0.68, -0.55, 0.265, 1.55) !important;
+    box-shadow: none !important;
+}
+
+.input-group.has-select2:focus-within,
+.input-group.has-select2.focus {
+    border-color: #5e72e4 !important;
+    box-shadow: 0 0 0 0.2rem rgba(94, 114, 228, 0.25) !important;
+}
+
+/* Match the input group prepend styling exactly */
+.input-group.has-select2 .input-group-prepend .input-group-text {
+    border-right: none !important;
+    background-color: transparent !important;
+}
+
+.select2-dropdown {
+    border: 1px solid #cad1d7 !important;
+    border-radius: 0.375rem !important;
+    z-index: 9999 !important;
+    margin-top: 1px !important;
+}
+
+.select2-results__option {
+    padding: 8px 12px !important;
+    font-size: 0.875rem !important;
+}
+
+.select2-results__option--highlighted {
+    background-color: #5e72e4 !important;
+    color: white !important;
+}
+
+.select2-search__field {
+    font-size: 0.875rem !important;
+    padding: 8px 12px !important;
+    border: 1px solid #cad1d7 !important;
+    border-radius: 0.375rem !important;
+    margin: 4px !important;
+    width: calc(100% - 8px) !important;
+}
+
+.select2-search__field:focus {
+    border-color: #5e72e4 !important;
+    outline: none !important;
+    box-shadow: 0 0 0 0.2rem rgba(94, 114, 228, 0.25) !important;
+}
+
+/* Make Description field match Class Name field styling */
+.input-group-alternative {
+    background-color: #fff !important;
+    border: 1px solid #cad1d7 !important;
+    border-radius: 0.375rem !important;
+    transition: all 0.2s cubic-bezier(0.68, -0.55, 0.265, 1.55) !important;
+    box-shadow: none !important;
+}
+
+.input-group-alternative:focus-within {
+    border-color: #5e72e4 !important;
+    box-shadow: 0 0 0 0.2rem rgba(94, 114, 228, 0.25) !important;
+}
+
+.input-group-alternative .form-control {
+    border: none !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+    padding: 0.625rem 0.75rem !important;
+}
+
+.input-group-alternative .input-group-text {
+    border: none !important;
+    background-color: transparent !important;
+    padding: 0.625rem 0.75rem !important;
+    width: 2.75rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Ensure both Select2 and regular input have same container alignment */
+.input-group.has-select2,
+.input-group-alternative {
+    margin-bottom: 1rem !important;
+}
+
+/* Make sure icons are consistently positioned */
+.input-group-prepend .input-group-text {
+    width: 2.75rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+</style>

@@ -1,0 +1,199 @@
+{{> header}}
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-8 col-lg-8 col-md-10 px-5">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">Appeal Details</h1>
+                        <p class="text-lead text-white">Review and respond to student appeal for {{appeal.className}}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-transparent">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h6 class="text-uppercase text-muted ls-1 mb-1">Appeal #{{appeal._id}}</h6>
+                                <h3 class="mb-0">Appeal Status: 
+                                    {{#ifCond appeal.status '==' 'pending'}}
+                                        <span class="badge badge-pill badge-warning">Pending</span>
+                                    {{else}}
+                                        {{#ifCond appeal.status '==' 'approved'}}
+                                            <span class="badge badge-pill badge-success">Approved</span>
+                                        {{else}}
+                                            {{#ifCond appeal.status '==' 'rejected'}}
+                                                <span class="badge badge-pill badge-danger">Rejected</span>
+                                            {{else}}
+                                                {{#ifCond appeal.status '==' 'recommended'}}
+                                                    <span class="badge badge-pill badge-info">Recommended</span>
+                                                {{else}}
+                                                    <span class="badge badge-pill badge-secondary">Not Recommended</span>
+                                                {{/ifCond}}
+                                            {{/ifCond}}
+                                        {{/ifCond}}
+                                    {{/ifCond}}
+                                </h3>
+                            </div>
+                            <div class="col text-right">
+                                <span class="text-muted">Submitted: {{formatDate appeal.createdAt}}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        {{#if message}}
+                        <div class="alert {{#if success}}alert-success{{else}}alert-danger{{/if}} alert-dismissible fade show" role="alert">
+                            <span class="alert-text">{{message}}</span>
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        {{/if}}
+                        
+                        <div class="row mb-4">
+                            <div class="col-lg-6">
+                                <h6 class="text-uppercase text-muted ls-1 mb-1">Student Information</h6>
+                                <p class="mb-0"><strong>Name:</strong> {{appeal.studentName}}</p>
+                                <p class="mb-0"><strong>Student ID:</strong> {{appeal.studentRollno}}</p>
+                                <p class="mb-0"><strong>Email:</strong> {{appeal.studentEmail}}</p>
+                            </div>
+                            <div class="col-lg-6 position-relative">
+                                <h6 class="text-uppercase text-muted ls-1 mb-1">Course Information</h6>
+                                <p class="mb-0"><strong>Course:</strong> {{appeal.className}}</p>
+                                <p class="mb-0"><strong>Current Attendance:</strong> {{appeal.currentAttendance}}%</p>
+                                <p class="mb-0"><strong>Required Attendance:</strong> 80%</p>
+                                
+                                <!-- Student Profile Picture - Bottom Right -->
+                                <div class="position-absolute" style="bottom: 100; right: 50px;">
+                                    <img src="/assets/uploads/{{appeal.studentRollno}}.jpg" 
+                                         alt="{{appeal.studentName}}'s Profile Picture" 
+                                         class="rounded-circle" 
+                                         style="width: 200px; height: 200px; object-fit: cover; border: 4px solid #fff; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);"
+                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                    <span class="rounded-circle bg-primary text-white" 
+                                          style="display: none; width: 200px; height: 200px; border: 4px solid #fff; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15); align-items: center; justify-content: center; font-size: 4rem; font-weight: bold;">
+                                        {{firstChar appeal.studentName}}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6 class="text-uppercase text-muted ls-1 mb-1">Reason</h6>
+                            <p class="mb-0"><strong>Category:</strong> {{appeal.reason}}</p>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6 class="text-uppercase text-muted ls-1 mb-1">Explanation</h6>
+                            <p>{{appeal.explanation}}</p>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6 class="text-uppercase text-muted ls-1 mb-1">Supporting Document</h6>
+                            <a href="{{appeal.documentUrl}}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="ni ni-cloud-download-95 mr-2"></i>View Document
+                            </a>
+                        </div>
+                        
+                        {{#if appeal.response}}
+                        <div class="mb-4">
+                            <h6 class="text-uppercase text-muted ls-1 mb-1">Response</h6>
+                            <p>{{appeal.response}}</p>
+                        </div>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="h3 mb-0">Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Admin Actions -->
+                        {{#ifCond appeal.status '!=' 'approved'}}
+                            {{#ifCond appeal.status '!=' 'rejected'}}
+                            <form method="POST" action="/user/update-appeal-status/{{appeal._id}}" id="appealForm">
+                                <div class="form-group">
+                                    <label class="form-control-label">Update Status</label>
+                                    <div class="input-group input-group-merge input-group-alternative">
+                                        <select class="form-control" name="status" id="appealStatus" required>
+                                            <option value="">Select Action</option>
+                                            <option value="approved">Approve</option>
+                                            <option value="rejected">Reject</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group" id="reasonField">
+                                    <label class="form-control-label">Reason for Rejection (Required)</label>
+                                    <textarea class="form-control form-control-alternative" rows="5" name="response" id="reasonText" placeholder="Provide reason for rejecting this appeal..." required></textarea>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary btn-block">Submit Decision</button>
+                            </form>
+                            {{else}}
+                            <div class="alert alert-info">
+                                <p class="mb-0">This appeal has already been processed.</p>
+                                {{#if appeal.response}}
+                                <p class="mb-0 mt-2"><strong>Response:</strong></p>
+                                <p class="mb-0">{{appeal.response}}</p>
+                                {{/if}}
+                            </div>
+                            {{/ifCond}}
+                        {{else}}
+                        <div class="alert alert-info">
+                            <p class="mb-0">This appeal has already been processed.</p>
+                            {{#if appeal.response}}
+                            <p class="mb-0 mt-2"><strong>Response:</strong></p>
+                            <p class="mb-0">{{appeal.response}}</p>
+                            {{/if}}
+                        </div>
+                        {{/ifCond}}
+                        
+                        <div class="mt-4">
+                            <a href="/user/view-all-appeals" class="btn btn-secondary btn-block">Back to Appeal List</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const statusSelect = document.getElementById('appealStatus');
+        const reasonField = document.getElementById('reasonField');
+        
+        // Initially hide the reason field
+        reasonField.style.display = 'none';
+        
+        statusSelect.addEventListener('change', function() {
+            if (this.value === 'rejected') {
+                reasonField.style.display = 'block';
+                document.getElementById('reasonText').required = true;
+            } else {
+                reasonField.style.display = 'none';
+                document.getElementById('reasonText').required = false;
+            }
+        });
+    });
+</script> 

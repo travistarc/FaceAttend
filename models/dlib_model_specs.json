@@ -1,0 +1,29 @@
+{
+  "model_type": "face_recognition",
+  "backbone": "ResNet-34",
+  "input_shape": [
+    3,
+    150,
+    150
+  ],
+  "output_shape": [
+    128
+  ],
+  "normalization": "L2",
+  "training_data": [
+    "VGGFace2",
+    "Custom face dataset"
+  ],
+  "loss_function": "Triplet Loss",
+  "preprocessing": {
+    "resize": [
+      150,
+      150
+    ],
+    "normalization": "ImageNet stats",
+    "data_augmentation": [
+      "horizontal_flip",
+      "color_jitter"
+    ]
+  }
+}

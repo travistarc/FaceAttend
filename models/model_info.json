@@ -1,0 +1,18 @@
+{
+  "framework": "TensorFlow",
+  "version": "2.20.0-rc0",
+  "architecture": "ResNet-34 inspired",
+  "input_shape": [
+    150,
+    150,
+    3
+  ],
+  "output_shape": [
+    128
+  ],
+  "embedding_dim": 128,
+  "total_parameters": 11251776,
+  "loss_function": "Triplet Loss",
+  "normalization": "L2 normalized embeddings",
+  "compatible_with": "dlib face recognition"
+}

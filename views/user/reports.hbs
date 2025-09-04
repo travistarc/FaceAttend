@@ -1,0 +1,274 @@
+{{> header}}
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-10 col-lg-8 col-md-8 px-10">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">Reports</h1>
+                        <p class="text-lead text-white">Choose the type of report you want to generate for your courses</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6">
+        <div class="row justify-content-center">
+            <div class="col-xl-10 col-lg-12">
+                <div class="row">
+                    <!-- Attendance Report Card -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card compact-card uniform-height">
+                            <div class="card-header bg-gradient-primary py-3">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <h5 class="text-white mb-0">
+                                            <i class="fas fa-chart-line mr-2"></i>Attendance Report
+                                        </h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body py-3">
+                                <div class="text-center mb-3">
+                                    <div class="icon icon-shape bg-gradient-primary text-white rounded-circle shadow mx-auto mb-2" style="width: 50px; height: 50px;">
+                                        <i class="fas fa-users" style="font-size: 20px; line-height: 50px;"></i>
+                                    </div>
+                                </div>
+                                <h4 class="text-center mb-2">Student Attendance Overview</h6>
+                                <p class="text-muted text-center mb-3 small">
+                                    View comprehensive attendance statistics for all your students across different courses.
+                                </p>
+                                <ul class="list-unstyled small">
+                                    <li class="mb-1"><i class="fas fa-check text-success mr-2"></i>Overall attendance percentages</li>
+                                    <li class="mb-1"><i class="fas fa-check text-success mr-2"></i>Programme-based filtering</li>
+                                    <li class="mb-1"><i class="fas fa-check text-success mr-2"></i>Excel export functionality</li>
+                                </ul>
+                            </div>
+                            <div class="card-footer text-center py-2">
+                                <a href="/user/attendance-report" class="btn btn-primary">
+                                    <i class="fas fa-chart-line mr-2"></i>Generate Attendance Report
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Absentee Report Card -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card compact-card uniform-height">
+                            <div class="card-header bg-gradient-warning py-3">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <h5 class="text-white mb-0">
+                                            <i class="fas fa-user-times mr-2"></i>Absentee Report
+                                        </h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body py-3">
+                                <div class="text-center mb-3">
+                                    <div class="icon icon-shape bg-gradient-warning text-white rounded-circle shadow mx-auto mb-2" style="width: 50px; height: 50px;">
+                                        <i class="fas fa-user-slash" style="font-size: 20px; line-height: 50px;"></i>
+                                    </div>
+                                </div>
+                                <h4 class="text-center mb-2">Daily Absentee Report</h6>
+                                <p class="text-muted text-center mb-3 small">
+                                    Track students who were absent on specific dates.
+                                </p>
+                                <ul class="list-unstyled small">
+                                    <li class="mb-1"><i class="fas fa-check text-success mr-2"></i>Date-specific absentee lists</li>
+                                    <li class="mb-1"><i class="fas fa-check text-success mr-2"></i>Course-wise filtering</li>
+                                    <li class="mb-1"><i class="fas fa-check text-success mr-2"></i>Quick date selection</li>
+                                </ul>
+                            </div>
+                            <div class="card-footer text-center py-2">
+                                <a href="/user/absentFilter" class="btn btn-warning">
+                                    <i class="fas fa-user-times mr-2"></i>Generate Absentee Report
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- New Reports Row -->
+                <div class="row mt-2">
+                    <!-- Weekly Trends Report Card -->
+                    <div class="col-md-4 mb-4">
+                        <div class="card compact-card uniform-height">
+                            <div class="card-header bg-gradient-info py-3">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <h6 class="text-white mb-0">
+                                            <i class="fas fa-chart-bar mr-2"></i>Weekly Trends
+                                        </h6>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body py-3">
+                                <div class="text-center mb-3">
+                                    <div class="icon icon-shape bg-gradient-info text-white rounded-circle shadow mx-auto mb-2" style="width: 50px; height: 50px;">
+                                        <i class="fas fa-calendar-week" style="font-size: 20px; line-height: 50px;"></i>
+                                    </div>
+                                </div>
+                                <h4 class="text-center mb-2">Time-based Patterns</h6>
+                                <p class="text-muted text-center mb-3 small">
+                                    Analyze attendance patterns by weekly trends.
+                                </p>
+                                <ul class="list-unstyled small">
+                                    <li class="mb-1"><i class="fas fa-check text-success mr-2"></i>Weekly attendance patterns</li>
+                
+                                    <li class="mb-1"><i class="fas fa-check text-success mr-2"></i>Visual charts</li>
+                                </ul>
+                            </div>
+                            <div class="card-footer text-center py-2">
+                                <a href="/user/weekly-trends-report" class="btn btn-info">
+                                    <i class="fas fa-chart-bar mr-2"></i>View Trends Report
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Improvement Tracking Report Card -->
+                    <div class="col-md-4 mb-4">
+                        <div class="card compact-card uniform-height">
+                            <div class="card-header bg-gradient-success py-3">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <h6 class="text-white mb-0">
+                                            <i class="fas fa-chart-line mr-2"></i>Student Progress
+                                        </h6>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body py-3">
+                                <div class="text-center mb-3">
+                                    <div class="icon icon-shape bg-gradient-success text-white rounded-circle shadow mx-auto mb-2" style="width: 50px; height: 50px;">
+                                        <i class="fas fa-chart-line" style="font-size: 20px; line-height: 50px;"></i>
+                                    </div>
+                                </div>
+                                <h4 class="text-center mb-2">Improvement Tracking</h6>
+                                <p class="text-muted text-center mb-3 small">
+                                    Track student attendance improvement or decline over time.
+                                </p>
+                                <ul class="list-unstyled small">
+                                    
+                                    <li class="mb-1"><i class="fas fa-check text-success mr-2"></i>Improvement indicators</li>
+                                    <li class="mb-1"><i class="fas fa-check text-success mr-2"></i>Early intervention alerts</li>
+                                </ul>
+                            </div>
+                            <div class="card-footer text-center py-2">
+                                <a href="/user/improvement-tracking-report" class="btn btn-success">
+                                    <i class="fas fa-chart-line mr-2"></i>Track Progress
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Perfect Attendance Report Card -->
+                    <div class="col-md-4 mb-4">
+                        <div class="card compact-card uniform-height">
+                            <div class="card-header py-3" style="background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <h6 class="text-white mb-0">
+                                            <i class="fas fa-trophy mr-2"></i>Perfect Attendance
+                                        </h6>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body py-3">
+                                <div class="text-center mb-3">
+                                    <div class="icon icon-shape text-white rounded-circle shadow mx-auto mb-2" style="width: 50px; height: 50px; background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);">
+                                        <i class="fas fa-star" style="font-size: 20px; line-height: 50px;"></i>
+                                    </div>
+                                </div>
+                                <h4 class="text-center mb-2">High Achievers</h6>
+                                <p class="text-muted text-center mb-3 small">
+                                    Recognize students with excellent attendance records.
+                                </p>
+                                <ul class="list-unstyled small">
+                                    <li class="mb-1"><i class="fas fa-check text-success mr-2"></i>100% attendance students</li>
+                                    <li class="mb-1"><i class="fas fa-check text-success mr-2"></i>High achiever recognition</li>
+ 
+                                </ul>
+                            </div>
+                            <div class="card-footer text-center py-2">
+                                <a href="/user/perfect-attendance-report" class="btn" style="background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%); color: white;">
+                                    <i class="fas fa-trophy mr-2"></i>View Top Students
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    box-shadow: 0 4px 6px rgba(50, 50, 93, 0.11), 0 1px 3px rgba(0, 0, 0, 0.08);
+    transition: all 0.15s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 14px rgba(50, 50, 93, 0.1), 0 3px 6px rgba(0, 0, 0, 0.08);
+}
+
+.compact-card {
+    max-height: 400px;
+}
+
+.uniform-height {
+    height: 380px;
+    display: flex;
+    flex-direction: column;
+}
+
+.uniform-height .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.compact-card .card-body {
+    padding: 1rem !important;
+}
+
+.compact-card .card-header {
+    padding: 0.75rem 1rem !important;
+}
+
+.compact-card .card-footer {
+    padding: 0.75rem 1rem !important;
+}
+
+.icon-shape {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    border-radius: 0.375rem;
+}
+
+.small {
+    font-size: 0.875rem;
+}
+</style>

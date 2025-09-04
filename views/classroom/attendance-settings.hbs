@@ -1,0 +1,199 @@
+{{> teacher-sidenav title="Attendance Settings"}}
+
+<!-- Main content -->
+<div class="main-content" id="panel">
+    <style>
+        .custom-control-input:checked~.custom-control-label::before {
+            border-color: #5e72e4;
+            background-color: #5e72e4;
+        }
+        .custom-switch .custom-control-label {
+            padding-left: 0.5rem;
+        }
+        .custom-switch .custom-control-label::before {
+            left: -2.25rem;
+            height: 1.25rem;
+            width: 2.25rem;
+            border-radius: 0.625rem;
+        }
+        .custom-switch .custom-control-label::after {
+            top: calc(0.25rem + 2px);
+            left: calc(-2.25rem + 2px);
+            width: calc(1.25rem - 4px);
+            height: calc(1.25rem - 4px);
+            border-radius: 0.625rem;
+        }
+        .custom-control {
+            padding-left: 2.5rem;
+        }
+    </style>
+    <!-- Topnav -->
+    <div class="container-fluid py-3 bg-primary" style="border-bottom:0.0625rem solid #e9ecef33 !important;">
+        <div class="row align-items-center">
+            <div class="col text-center text-sm-left">
+                <h5 style="font-family:'Montserrat', sans-serif; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;" class="h2 text-white d-inline-block mb-0 custom-heading">Attendance Settings for {{className}} - {{classDescription}}</h5>
+                
+            </div>
+            <div class="col-right mr-3 d-none d-sm-block">
+                <div class="media align-items-center">
+                    <div class="media-body">
+                        <h4 class="mb-0" style="color: white; font-family:'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.3px;">Welcome, <span class="font-weight-bold">{{this.user.name}}</span></h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header bg-primary pb-6">
+        <div class="container-fluid">
+            <div class="header-body">
+                <div class="row align-items-center py-4">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6">
+        <div class="row">
+            <div class="col-xl-12">
+                <div class="card">
+                    <div class="card-header bg-transparent">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h6 class="text-uppercase text-muted ls-1 mb-1">Configure</h6>
+                                <h3 class="mb-0">Attendance Settings for {{className}}</h3>
+                                {{#if success}}
+                                <div class="alert alert-success mt-3" role="alert">
+                                    <strong>Success!</strong> Your settings have been updated.
+                                </div>
+                                {{/if}}
+                            </div>
+                            <div class="col-auto">
+                                <a href="/classroom/class-details/{{classId}}" class="btn btn-sm btn-neutral">
+                                    <i class="ni ni-bold-left mr-2"></i>Back to Classroom Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <form action="/classroom/attendance-settings/{{classId}}" method="POST">
+                            <div class="row">
+                                <!-- Grace period settings -->
+                                <div class="col-md-6">
+                                    <div class="card shadow-sm">
+                                        <div class="card-header bg-gradient-primary">
+                                            <h4 class="mb-0 text-white"><i class="ni ni-time-alarm mr-2"></i>Grace Period Settings</h4>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="form-group">
+                                                <label class="form-control-label mb-2">Enable Grace Period</label>
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <div class="custom-control custom-switch d-flex align-items-center">
+                                                        <input type="checkbox" class="custom-control-input" id="enableGracePeriod" name="enableGracePeriod" {{#if settings.enableGracePeriod}}checked{{/if}}>
+                                                        <label class="custom-control-label" for="enableGracePeriod">Allow late entry</label>
+                                                    </div>
+                                                </div>
+                                                <small class="form-text text-muted">When enabled, students arriving within the grace period are not counted as late.</small>
+                                            </div>
+                                            
+                                            <div class="form-group" id="gracePeriodFields">
+                                                <label class="form-control-label">Grace Period Duration (minutes)</label>
+                                                <input type="number" class="form-control" name="gracePeriodMinutes" min="1" max="60" value="{{#if settings.gracePeriodMinutes}}{{settings.gracePeriodMinutes}}{{else}}10{{/if}}">
+                                                <small class="form-text text-muted">Students arriving after this time will be marked as absent.</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Scanning interval settings -->
+                                <div class="col-md-6">
+                                    <div class="card shadow-sm">
+                                        <div class="card-header bg-gradient-info">
+                                            <h4 class="mb-0 text-white"><i class="ni ni-camera-compact mr-2"></i>Face Recognition Settings</h4>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="form-group">
+                                                <label class="form-control-label mb-2">Multiple Scans</label>
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <div class="custom-control custom-switch d-flex align-items-center">
+                                                        <input type="checkbox" class="custom-control-input" id="enableMultipleScans" name="enableMultipleScans" {{#if settings.enableMultipleScans}}checked{{/if}}>
+                                                        <label class="custom-control-label" for="enableMultipleScans">Enable repeated scans</label>
+                                                    </div>
+                                                </div>
+                                                <small class="form-text text-muted">When enabled, attendance will be taken at regular intervals during class session.</small>
+                                            </div>
+                                            
+                            <div class="form-group" id="scanIntervalFields">
+                                <label class="form-control-label">Scanning Interval (minutes)</label>
+                                <input type="number" class="form-control" name="scanIntervalMinutes" min="1" max="120" value="{{#if settings.scanIntervalMinutes}}{{settings.scanIntervalMinutes}}{{else}}15{{/if}}">
+                                <small class="form-text text-muted">Time between automatic face recognition scans during a class session.</small>
+                            </div>                                            <div class="form-group" id="presencePercentageField">
+                                                <label class="form-control-label">Minimum Presence Percentage</label>
+                                                <input type="number" class="form-control" name="minimumPresencePercentage" min="50" max="100" value="{{#if settings.minimumPresencePercentage}}{{settings.minimumPresencePercentage}}{{else}}70{{/if}}">
+                                                <small class="form-text text-muted">Minimum percentage of scans a student must be present to be marked as present.</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center mt-4">
+                                <button type="submit" class="btn btn-primary">Save Settings</button>
+                                <a href="/classroom/class-details/{{classId}}" class="btn btn-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Grace period toggle
+        const enableGracePeriod = document.getElementById('enableGracePeriod');
+        const gracePeriodFields = document.getElementById('gracePeriodFields');
+        
+        function toggleGracePeriod() {
+            const gracePeriodInput = document.querySelector('input[name="gracePeriodMinutes"]');
+            if (enableGracePeriod.checked) {
+                gracePeriodFields.style.display = 'block';
+                gracePeriodInput.required = true;
+            } else {
+                gracePeriodFields.style.display = 'none';
+                gracePeriodInput.required = false;
+            }
+        }
+        
+        enableGracePeriod.addEventListener('change', toggleGracePeriod);
+        toggleGracePeriod();
+        
+        // Multiple scans toggle
+        const enableMultipleScans = document.getElementById('enableMultipleScans');
+        const scanIntervalFields = document.getElementById('scanIntervalFields');
+        const presencePercentageField = document.getElementById('presencePercentageField');
+        
+        function toggleScanIntervalFields() {
+            const scanIntervalInput = document.querySelector('input[name="scanIntervalMinutes"]');
+            const presencePercentageInput = document.querySelector('input[name="minimumPresencePercentage"]');
+            
+            if (enableMultipleScans.checked) {
+                scanIntervalFields.style.display = 'block';
+                presencePercentageField.style.display = 'block';
+                scanIntervalInput.required = true;
+                presencePercentageInput.required = true;
+            } else {
+                scanIntervalFields.style.display = 'none';
+                presencePercentageField.style.display = 'none';
+                scanIntervalInput.required = false;
+                presencePercentageInput.required = false;
+            }
+        }
+        
+        enableMultipleScans.addEventListener('change', toggleScanIntervalFields);
+        toggleScanIntervalFields();
+    });
+</script> 

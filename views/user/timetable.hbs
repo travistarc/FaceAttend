@@ -1,0 +1,3022 @@
+{{> header}}
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-8 col-lg-8 col-md-10 px-5">
+                        {{#if (eq this.session.user.who "0")}}
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">Timetable</h1>
+                        <p class="text-lead text-white">View timetables for different programmes and semesters</p>
+                        {{else}}
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">Timetable Management</h1>
+                        <p class="text-lead text-white">Manage timetables for different programmes and semesters</p>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-transparent">
+                        <div class="row align-items-center">
+                            <div class="col-md-5">
+                                <h3 class="mb-0">Timetable Management</h3>
+                            </div>
+                            <div class="col-md-7 text-right">
+                                <div class="btn-group btn-group-sm" style="white-space: nowrap; overflow-x: auto;">
+                                    {{#unless (eq this.session.user.who "0")}}
+                                    <button class="btn btn-success" id="createTimetableBtn" style="white-space: nowrap;">
+                                        <i class="fas fa-plus mr-1"></i>Create New Timetable
+                                    </button>
+                                    {{/unless}}
+                                    
+                                    <button class="btn btn-danger" id="cancelClassBtn" data-toggle="modal" data-target="#newRequestModal" style="white-space: nowrap;">
+                                        <i class="fas fa-ban mr-1"></i>Cancel Class
+                                    </button>
+                                    
+                                    <a href="/user/own-requests" class="btn btn-info" id="viewOwnRequestBtn" style="white-space: nowrap;">
+                                        <i class="fas fa-list-alt mr-1"></i>View Own Request
+                                    </a>
+                                    {{#unless (eq this.session.user.who "0")}}
+                                    <a href="/user/replacement-requests" class="btn btn-warning" id="viewReplacementBtn" style="white-space: nowrap;">
+                                        <i class="fas fa-exchange-alt mr-1"></i>View Replacement Requests
+                                    </a>
+                                    {{/unless}}
+                                    <button class="btn btn-secondary" id="printBtn" style="white-space: nowrap;">
+                                        <i class="fas fa-print mr-1"></i>Print
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Timetable Selection Controls -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="timetableSelect" class="form-control-label">Select Timetable</label>
+                                <select class="form-control" id="timetableSelect">
+                                    <option value="">Choose a timetable...</option>
+                                    {{#each timetables}}
+                                    <option value="{{this._id}}" {{#if this.selected}}selected{{/if}}>
+                                        {{this.programmeCode}} - {{this.academicYear}} - Sem {{this.semesterNumber}}
+                                    </option>
+                                    {{/each}}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="weekSelect" class="form-control-label">Select Week</label>
+                                <select class="form-control" id="weekSelect" {{#unless selectedTimetable}}disabled{{/unless}}>
+                                    <option value="">Choose week...</option>
+                                    {{#each weekOptions}}
+                                    <option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+                                    {{/each}}
+                                </select>
+                            </div>
+                        </div>
+
+                        {{#if selectedTimetable}}
+                        <!-- Timetable Info -->
+                        <div class="card mb-4 shadow-sm">
+                            <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                <h5 class="mb-0" style="color: white;"><i class="fas fa-calendar-check mr-2" style="color: white;"></i>Current Timetable</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p class="mb-2"><i class="fas fa-graduation-cap text-primary mr-2"></i><strong>Programme:</strong><br>
+                                        <span class="text-muted">{{selectedTimetable.programmeName}}</span></p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <p class="mb-2"><i class="fas fa-calendar text-warning mr-2"></i><strong>Academic Year:</strong><br>
+                                        <span class="text-muted">{{selectedTimetable.academicYear}}</span></p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <p class="mb-2"><i class="fas fa-bookmark text-success mr-2"></i><strong>Semester:</strong><br>
+                                        <span class="text-muted">{{selectedTimetable.semesterNumber}}</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row mb-4">
+                            <div class="col-md-12 d-flex justify-content-between">
+                                <!-- Left aligned buttons -->
+                                <div class="btn-group btn-group-sm">
+                                    {{#unless (eq this.session.user.who "0")}}
+                                    <button class="btn btn-success" id="addSlotBtn">
+                                        <i class="fas fa-plus mr-1"></i>Add Slot
+                                    </button>
+                                    
+                                    <button class="btn btn-info" id="setupWeekBtn" {{#unless selectedTimetable}}disabled{{/unless}}>
+                                        <i class="fas fa-cog mr-1"></i>Add Recurring Slot
+                                    </button>
+                                    <button class="btn btn-primary" id="toggleEditBtn">
+                                        <i class="fas fa-edit mr-1"></i>Edit Mode
+                                    </button>
+                                    {{/unless}}
+                                </div>
+                                
+                                <!-- Right aligned buttons -->
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-info" id="toggleViewBtn">
+                                        <i class="fas fa-calendar-alt mr-1"></i>Calendar View
+                                    </button>
+                                    {{#unless (eq this.session.user.who "0")}}
+                                    <button class="btn btn-danger" id="deleteTimetableBtn" {{#unless selectedTimetable}}disabled{{/unless}}>
+                                        <i class="fas fa-trash mr-1"></i>Delete Timetable
+                                    </button>
+                                    {{/unless}}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Filter controls -->
+                        <div class="filter-container row mb-3">
+                            <div class="col-md-6">
+                                <label for="subjectFilter" class="form-control-label">Filter by Course</label>
+                                <select class="form-control form-control-sm" id="subjectFilter">
+                                    <option value="">All Courses</option>
+                                    {{#each subjects}}
+                                    <option value="{{this}}" {{#if (eq this ../filters.filterSubject)}}selected{{/if}}>{{this}}</option>
+                                    {{/each}}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="typeFilter" class="form-control-label">Filter by Type</label>
+                                <select class="form-control form-control-sm" id="typeFilter">
+                                    <option value="">All Types</option>
+                                    {{#each types}}
+                                    <option value="{{this}}" {{#if (eq this ../filters.filterType)}}selected{{/if}}>{{this}}</option>
+                                    {{/each}}
+                                </select>
+                            </div>
+                        </div>
+                        {{/if}}
+
+                        <!-- Timetable Display -->
+                        <!-- Table View -->
+                        <div class="table-responsive" id="tableView">
+                            <table class="table table-bordered table-striped timetable-table" id="timetableData">
+                                {{#if selectedTimetable}}
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Day</th>
+                                        <th>Date</th>
+                                        <th>Start Time</th>
+                                        <th>End Time</th>
+                                        <th>Course</th>
+                                        <th>Location</th>
+                                        <th>Type</th>
+                                        <th class="edit-mode-only" style="display: none;">Actions</th>
+                                    </tr>
+                                </thead>
+                                {{/if}}
+                                <tbody>
+                                    {{#each timetableData}}
+                                    <tr data-slot-id="{{this._id}}">
+                                        <td class="editable-cell" data-field="dayOfWeek">{{this.dayOfWeek}}</td>
+                                        <td class="editable-cell" data-field="date">{{this.date}}</td>
+                                        <td class="editable-cell" data-field="startTime" data-original-time="{{this.originalStartTime}}">{{this.startTime}}</td>
+                                        <td class="editable-cell" data-field="endTime" data-original-time="{{this.originalEndTime}}">{{this.endTime}}</td>
+                                        <td class="editable-cell" data-field="subject">{{this.subject}}</td>
+                                        <td class="editable-cell" data-field="location">{{this.location}}</td>
+                                        <td class="editable-cell" data-field="type">{{this.type}}</td>
+                                        <td class="edit-mode-only" style="display: none;">
+                                            <button class="btn btn-sm btn-danger delete-slot" data-slot-id="{{this._id}}">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {{/each}}
+                                    {{#unless timetableData}}
+                                    <tr>
+                                        <td colspan="{{#if selectedTimetable}}7{{else}}1{{/if}}" class="text-center text-muted">
+                                            {{#if selectedTimetable}}
+                                                No slots for the selected week. Use "Add Recurring Slot" to create recurring slots or "Add Slot" to add individual slots.
+                                            {{else}}
+                                                Please select a timetable to view its schedule.
+                                            {{/if}}
+                                        </td>
+                                    </tr>
+                                    {{/unless}}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Calendar View -->
+                        <div id="calendarView" style="display: none;">
+                            <!-- Legend -->
+                            <div class="calendar-legend mb-3">
+                                <div class="row justify-content-center">
+                                    <div class="col-auto">
+                                        <div class="legend-items d-flex flex-wrap justify-content-center align-items-center">
+                                            <div class="legend-item d-flex align-items-center mr-4 mb-2">
+                                                <div class="legend-color lecture mr-2"></div>
+                                                <span class="legend-text">Lecture</span>
+                                            </div>
+                                            
+                                            <div class="legend-item d-flex align-items-center mr-4 mb-2">
+                                                <div class="legend-color tutorial mr-2"></div>
+                                                <span class="legend-text">Tutorial</span>
+                                            </div>
+                                            <div class="legend-item d-flex align-items-center mr-4 mb-2">
+                                                <div class="legend-color practical mr-2"></div>
+                                                <span class="legend-text">Practical</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="calendar-grid">
+                                <div class="calendar-header">
+                                    <div class="time-column">Day/Time</div>
+                                    <div class="time-slot">9:00-10:00 AM</div>
+                                    <div class="time-slot">10:00-11:00 AM</div>
+                                    <div class="time-slot">11:00 AM-12:00 PM</div>
+                                    <div class="time-slot">12:00-1:00 PM</div>
+                                    <div class="time-slot">1:00-2:00 PM</div>
+                                    <div class="time-slot">2:00-3:00 PM</div>
+                                    <div class="time-slot">3:00-4:00 PM</div>
+                                    <div class="time-slot">4:00-5:00 PM</div>
+                                    <div class="time-slot">5:00-6:00 PM</div>
+                                    <div class="time-slot">6:00-7:00 PM</div>
+                                    <div class="time-slot">7:00-8:00 PM</div>
+                                </div>
+                                
+                                <div class="calendar-row" data-day="Monday">
+                                    <div class="day-label">Mon<br><span class="date-label" data-day="Monday"></span></div>
+                                    <div class="time-cell" data-time="09:00-10:00"></div>
+                                    <div class="time-cell" data-time="10:00-11:00"></div>
+                                    <div class="time-cell" data-time="11:00-12:00"></div>
+                                    <div class="time-cell" data-time="12:00-13:00"></div>
+                                    <div class="time-cell" data-time="13:00-14:00"></div>
+                                    <div class="time-cell" data-time="14:00-15:00"></div>
+                                    <div class="time-cell" data-time="15:00-16:00"></div>
+                                    <div class="time-cell" data-time="16:00-17:00"></div>
+                                    <div class="time-cell" data-time="17:00-18:00"></div>
+                                    <div class="time-cell" data-time="18:00-19:00"></div>
+                                    <div class="time-cell" data-time="19:00-20:00"></div>
+                                </div>
+                                
+                                <div class="calendar-row" data-day="Tuesday">
+                                    <div class="day-label">Tue<br><span class="date-label" data-day="Tuesday"></span></div>
+                                    <div class="time-cell" data-time="09:00-10:00"></div>
+                                    <div class="time-cell" data-time="10:00-11:00"></div>
+                                    <div class="time-cell" data-time="11:00-12:00"></div>
+                                    <div class="time-cell" data-time="12:00-13:00"></div>
+                                    <div class="time-cell" data-time="13:00-14:00"></div>
+                                    <div class="time-cell" data-time="14:00-15:00"></div>
+                                    <div class="time-cell" data-time="15:00-16:00"></div>
+                                    <div class="time-cell" data-time="16:00-17:00"></div>
+                                    <div class="time-cell" data-time="17:00-18:00"></div>
+                                    <div class="time-cell" data-time="18:00-19:00"></div>
+                                    <div class="time-cell" data-time="19:00-20:00"></div>
+                                </div>
+                                
+                                <div class="calendar-row" data-day="Wednesday">
+                                    <div class="day-label">Wed<br><span class="date-label" data-day="Wednesday"></span></div>
+                                    <div class="time-cell" data-time="09:00-10:00"></div>
+                                    <div class="time-cell" data-time="10:00-11:00"></div>
+                                    <div class="time-cell" data-time="11:00-12:00"></div>
+                                    <div class="time-cell" data-time="12:00-13:00"></div>
+                                    <div class="time-cell" data-time="13:00-14:00"></div>
+                                    <div class="time-cell" data-time="14:00-15:00"></div>
+                                    <div class="time-cell" data-time="15:00-16:00"></div>
+                                    <div class="time-cell" data-time="16:00-17:00"></div>
+                                    <div class="time-cell" data-time="17:00-18:00"></div>
+                                    <div class="time-cell" data-time="18:00-19:00"></div>
+                                    <div class="time-cell" data-time="19:00-20:00"></div>
+                                </div>
+                                
+                                <div class="calendar-row" data-day="Thursday">
+                                    <div class="day-label">Thu<br><span class="date-label" data-day="Thursday"></span></div>
+                                    <div class="time-cell" data-time="09:00-10:00"></div>
+                                    <div class="time-cell" data-time="10:00-11:00"></div>
+                                    <div class="time-cell" data-time="11:00-12:00"></div>
+                                    <div class="time-cell" data-time="12:00-13:00"></div>
+                                    <div class="time-cell" data-time="13:00-14:00"></div>
+                                    <div class="time-cell" data-time="14:00-15:00"></div>
+                                    <div class="time-cell" data-time="15:00-16:00"></div>
+                                    <div class="time-cell" data-time="16:00-17:00"></div>
+                                    <div class="time-cell" data-time="17:00-18:00"></div>
+                                    <div class="time-cell" data-time="18:00-19:00"></div>
+                                    <div class="time-cell" data-time="19:00-20:00"></div>
+                                </div>
+                                
+                                <div class="calendar-row" data-day="Friday">
+                                    <div class="day-label">Fri<br><span class="date-label" data-day="Friday"></span></div>
+                                    <div class="time-cell" data-time="09:00-10:00"></div>
+                                    <div class="time-cell" data-time="10:00-11:00"></div>
+                                    <div class="time-cell" data-time="11:00-12:00"></div>
+                                    <div class="time-cell" data-time="12:00-13:00"></div>
+                                    <div class="time-cell" data-time="13:00-14:00"></div>
+                                    <div class="time-cell" data-time="14:00-15:00"></div>
+                                    <div class="time-cell" data-time="15:00-16:00"></div>
+                                    <div class="time-cell" data-time="16:00-17:00"></div>
+                                    <div class="time-cell" data-time="17:00-18:00"></div>
+                                    <div class="time-cell" data-time="18:00-19:00"></div>
+                                    <div class="time-cell" data-time="19:00-20:00"></div>
+                                </div>
+                                
+                                <div class="calendar-row" data-day="Saturday">
+                                    <div class="day-label">Sat<br><span class="date-label" data-day="Saturday"></span></div>
+                                    <div class="time-cell" data-time="09:00-10:00"></div>
+                                    <div class="time-cell" data-time="10:00-11:00"></div>
+                                    <div class="time-cell" data-time="11:00-12:00"></div>
+                                    <div class="time-cell" data-time="12:00-13:00"></div>
+                                    <div class="time-cell" data-time="13:00-14:00"></div>
+                                    <div class="time-cell" data-time="14:00-15:00"></div>
+                                    <div class="time-cell" data-time="15:00-16:00"></div>
+                                    <div class="time-cell" data-time="16:00-17:00"></div>
+                                    <div class="time-cell" data-time="17:00-18:00"></div>
+                                    <div class="time-cell" data-time="18:00-19:00"></div>
+                                    <div class="time-cell" data-time="19:00-20:00"></div>
+                                </div>
+                                
+                                <div class="calendar-row" data-day="Sunday">
+                                    <div class="day-label">Sun<br><span class="date-label" data-day="Sunday"></span></div>
+                                    <div class="time-cell" data-time="09:00-10:00"></div>
+                                    <div class="time-cell" data-time="10:00-11:00"></div>
+                                    <div class="time-cell" data-time="11:00-12:00"></div>
+                                    <div class="time-cell" data-time="12:00-13:00"></div>
+                                    <div class="time-cell" data-time="13:00-14:00"></div>
+                                    <div class="time-cell" data-time="14:00-15:00"></div>
+                                    <div class="time-cell" data-time="15:00-16:00"></div>
+                                    <div class="time-cell" data-time="16:00-17:00"></div>
+                                    <div class="time-cell" data-time="17:00-18:00"></div>
+                                    <div class="time-cell" data-time="18:00-19:00"></div>
+                                    <div class="time-cell" data-time="19:00-20:00"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Timetable Modal -->
+<div class="modal fade" id="createTimetableModal" tabindex="-1" role="dialog" aria-labelledby="createTimetableModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createTimetableModalLabel">Create New Timetable</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="createTimetableForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="timetable-programme">Programme</label>
+                                <select class="form-control" id="timetable-programme" required>
+                                    <option value="">Select Programme</option>
+                                    {{#each programmes}}
+                                    <option value="{{this._id}}">{{this.fullName}}</option>
+                                    {{/each}}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="timetable-semester">Semester</label>
+                                <select class="form-control" id="timetable-semester" required disabled>
+                                    <option value="">Select Semester</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="timetable-academic-year">Academic Year</label>
+                        <input type="text" class="form-control" id="timetable-academic-year" 
+                               placeholder="e.g., 2024/2025" pattern="[0-9]{4}/[0-9]{4}" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="confirmCreateTimetable">Create Timetable</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Setup Week Modal -->
+<div class="modal fade" id="setupWeekModal" tabindex="-1" role="dialog" aria-labelledby="setupWeekModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="setupWeekModalLabel">Add Recurring Slot</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="text-info">Set up the schedule for Week 1. These slots will automatically be created for all other weeks in the semester.</p>
+                <div id="slotsContainer">
+                    <!-- Slots will be added dynamically -->
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" id="addSlotTemplateBtn">
+                    <i class="fas fa-plus mr-1"></i>Add Slot
+                </button>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="confirmSetupWeek">Create Recurring Slots</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Single Slot Modal -->
+<div class="modal fade" id="addSlotModal" tabindex="-1" role="dialog" aria-labelledby="addSlotModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addSlotModalLabel">Add New Slot</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="addSlotForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="slot-day">Day of Week</label>
+                                <select class="form-control" id="slot-day" required>
+                                    <option value="">Select Day</option>
+                                    <option value="Monday">Monday</option>
+                                    <option value="Tuesday">Tuesday</option>
+                                    <option value="Wednesday">Wednesday</option>
+                                    <option value="Thursday">Thursday</option>
+                                    <option value="Friday">Friday</option>
+                                    <option value="Saturday">Saturday</option>
+                                    <option value="Sunday">Sunday</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="slot-date">Date</label>
+                                <input type="date" class="form-control" id="slot-date" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="slot-start-time">Start Time</label>
+                                <input type="time" class="form-control" id="slot-start-time" min="09:00" max="20:00" required>
+                                
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="slot-end-time">End Time</label>
+                                <input type="time" class="form-control" id="slot-end-time" min="09:00" max="20:00" required>
+                                
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="slot-subject">Course</label>
+                        <select class="form-control searchable-dropdown" id="slot-subject" required>
+                            <option value="">Select Course</option>
+                            <!-- Options will be loaded dynamically -->
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="slot-location">Location</label>
+                                <input type="text" class="form-control" id="slot-location" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="slot-type">Type</label>
+                                <select class="form-control" id="slot-type" required>
+                                    <option value="">Select Type</option>
+                                    <option value="Lecture">Lecture</option>
+                                    <option value="Tutorial">Tutorial</option>
+                                    <option value="Practical">Practical</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="confirmAddSlot">Add Slot</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Timetable Confirmation Modal -->
+<div class="modal fade" id="deleteTimetableModal" tabindex="-1" role="dialog" aria-labelledby="deleteTimetableModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteTimetableModalLabel">Delete Timetable</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <strong>Warning!</strong> This action cannot be undone.
+                </div>
+                <p>Are you sure you want to delete this timetable?</p>
+                <p><strong>This will permanently delete:</strong></p>
+                <ul>
+                    <li>The timetable record</li>
+                    <li>All associated time slots across all weeks</li>
+                    <li>All scheduling data for this programme and semester</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteTimetable">
+                    <i class="fas fa-trash mr-1"></i>Delete Timetable
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Class and Request Replacement Modal -->
+<div class="modal fade" id="newRequestModal" tabindex="-1" role="dialog" aria-labelledby="newRequestModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="newRequestModalLabel">Cancel Class and Request for Replacement</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="cancelClassForm">
+                    <div class="form-group">
+                        <label for="slot-id">Slot ID</label>
+                        <select class="form-control" id="slot-id" required>
+                            <option value="">Select a slot to cancel...</option>
+                            {{#each timetableData}}
+                            <option value="{{this.slotId}}">{{this.subject}} ({{this.date}} {{this.startTime}}-{{this.endTime}})</option>
+                            {{/each}}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-date">New Date</label>
+                        <input type="date" class="form-control" id="new-date" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="new-start-time">New Start Time</label>
+                                <input type="time" class="form-control" id="new-start-time" min="09:00" max="20:00" required>
+                               
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="new-end-time">New End Time</label>
+                                <input type="time" class="form-control" id="new-end-time" min="09:00" max="20:00" required>
+                               
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-location">New Location</label>
+                        <input type="text" class="form-control" id="new-location" placeholder="Enter new location" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reason">Reason for Cancellation/Rescheduling</label>
+                        <textarea class="form-control" id="reason" rows="3" placeholder="Explain why you need to reschedule this class..." required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-danger" id="submitCancelRequestBtn">Submit Request</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .timetable-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .timetable-table thead th {
+        background-color: #f6f9fc;
+        font-weight: 600;
+        text-align: center;
+        padding: 10px;
+        font-size: 0.875rem;
+        vertical-align: middle;
+        color: #525f7f;
+    }
+
+    .timetable-table tbody td {
+        padding: 10px;
+        text-align: center;
+        vertical-align: middle;
+        border: 1px solid #e9ecef;
+        font-size: 0.85rem;
+    }
+
+    .editable-cell {
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+        position: relative;
+    }
+
+    .edit-mode .editable-cell:hover {
+        background-color: #f8f9fa !important;
+        border: 1px solid #dee2e6;
+    }
+
+    .edit-mode .editable-cell.editing {
+        background-color: #e3f2fd !important;
+        border: 2px solid #2196f3 !important;
+        padding: 0;
+    }
+    
+    .edit-mode .editable-cell.editing input,
+    .edit-mode .editable-cell.editing select {
+        width: 100%;
+        height: 100%;
+        min-height: 38px;
+        border: none;
+        outline: none;
+        background: transparent;
+        padding: 8px 12px;
+        font-size: inherit;
+        font-family: inherit;
+        color: inherit;
+        box-sizing: border-box;
+        margin: 0;
+        display: block;
+    }
+    
+    .edit-mode .editable-cell.editing input:focus,
+    .edit-mode .editable-cell.editing select:focus {
+        outline: none;
+        box-shadow: none;
+    }
+
+    .edit-actions {
+        margin-top: 15px;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+    }
+
+    .slot-template {
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        padding: 15px;
+        margin-bottom: 15px;
+        background-color: #f8f9fa;
+    }
+
+    .slot-template .form-row {
+        margin-bottom: 10px;
+    }
+
+    .alert-info {
+        border-left: 4px solid #5e72e4;
+    }
+
+    .btn-group-sm .btn {
+        margin-right: 5px;
+    }
+
+    .filter-container {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+
+    .clash-warning {
+        border-left: 4px solid #ffc107;
+        font-size: 0.875rem;
+    }
+
+    .clash-warning i {
+        color: #ffc107;
+    }
+
+    .alert-danger.clash-warning {
+        border-left: 4px solid #dc3545;
+    }
+
+    .alert-danger.clash-warning i {
+        color: #dc3545;
+    }
+
+    /* Calendar View Styles */
+    
+    /* Calendar Legend Styles */
+    .calendar-legend {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 0.375rem;
+        padding: 15px;
+    }
+    
+    .legend-item {
+        margin: 0;
+    }
+    
+    .legend-color {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        display: inline-block;
+    }
+    
+    .legend-color.lecture {
+        background: linear-gradient(135deg, #007bff, #6610f2);
+    }
+    
+    .legend-color.practical {
+        background: linear-gradient(135deg, #28a745, #20c997);
+    }
+    
+    .legend-color.tutorial {
+        background: linear-gradient(135deg, #ffc107, #fd7e14);
+    }
+    
+    .legend-color.lab {
+        background: linear-gradient(135deg, #dc3545, #e83e8c);
+    }
+    
+    .legend-text {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #495057;
+    }
+    
+    @media (max-width: 576px) {
+        .legend-items {
+            justify-content: center !important;
+        }
+        
+        .legend-item {
+            margin-right: 15px !important;
+        }
+    }
+    
+    .calendar-grid {
+        display: block;
+        overflow-x: auto;
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 0.375rem;
+        width: 100%;
+    }
+
+    .calendar-header {
+        display: flex;
+        background-color: #f8f9fa;
+        border-bottom: 2px solid #dee2e6;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        width: 100%;
+    }
+
+    .calendar-header .time-column {
+        min-width: 100px;
+        width: 100px;
+        flex-shrink: 0;
+        padding: 15px 10px;
+        font-weight: 600;
+        text-align: center;
+        background-color: #e9ecef;
+        border-right: 1px solid #dee2e6;
+        color: #495057;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    .calendar-header .time-slot {
+        flex: 1;
+        min-width: 0;
+        padding: 10px 5px;
+        text-align: center;
+        font-size: 0.75rem;
+        font-weight: 500;
+        border-right: 1px solid #dee2e6;
+        background-color: #f8f9fa;
+        color: #6c757d;
+    }
+
+    .calendar-row {
+        display: flex;
+        border-bottom: 1px solid #e9ecef;
+        width: 100%;
+    }
+
+    .calendar-row:hover {
+        background-color: #f8f9fa;
+    }
+
+    .day-label {
+        min-width: 100px;
+        width: 100px;
+        flex-shrink: 0;
+        padding: 15px 10px;
+        font-weight: 600;
+        text-align: center;
+        background-color: #e9ecef;
+        border-right: 1px solid #dee2e6;
+        color: #495057;
+    }
+
+    .date-label {
+        font-size: 0.75rem;
+        font-weight: 400;
+        color: #6c757d;
+    }
+
+    .time-cell {
+        flex: 1;
+        min-width: 0;
+        min-height: 80px;
+        border-right: 1px solid #e9ecef;
+        position: relative;
+        background-color: white;
+        overflow: visible; /* Allow spanning blocks to extend outside */
+    }
+
+    .time-cell.has-class {
+        /* background-color: #d4edda; */ /* Removed light green background */
+    }
+
+    .class-block {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        right: 2px;
+        bottom: 2px;
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        padding: 4px;
+        border-radius: 4px;
+        font-size: 0.65rem;
+        line-height: 1.2;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .class-block:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+
+    .class-block .subject {
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .class-block .location {
+        font-size: 0.6rem;
+        opacity: 0.9;
+        margin-bottom: 1px;
+    }
+
+    .class-block .teacher {
+        font-size: 0.55rem;
+        opacity: 0.8;
+    }
+
+    .class-block.lecture {
+        background: linear-gradient(135deg, #007bff, #6610f2);
+    }
+
+    .class-block.practical {
+        background: linear-gradient(135deg, #28a745, #20c997);
+    }
+
+    .class-block.tutorial {
+        background: linear-gradient(135deg, #ffc107, #fd7e14);
+        color: #212529;
+    }
+
+    .class-block.lab {
+        background: linear-gradient(135deg, #dc3545, #e83e8c);
+    }
+
+    /* Responsive calendar */
+    @media (max-width: 768px) {
+        .calendar-header .time-slot,
+        .time-cell {
+            min-width: 70px;
+            width: 70px;
+        }
+        
+        .calendar-header .time-column,
+        .day-label {
+            min-width: 80px;
+            width: 80px;
+        }
+        
+        .class-block {
+            font-size: 0.6rem;
+        }
+        
+        .class-block .location,
+        .class-block .teacher {
+            font-size: 0.55rem;
+        }
+    }
+</style>
+
+<script>
+    // Function to populate calendar view with timetable data
+    function populateCalendarView() {
+        // Clear existing class blocks
+        $('.time-cell').removeClass('has-class').empty().css({'position': '', 'height': ''});
+        
+        // Get current timetable data from the table
+        const timetableRows = $('#timetableData tbody tr');
+        
+        // Populate dates for the week
+        populateWeekDates();
+        
+        console.log('Total rows found:', timetableRows.length);
+        
+        // First pass: collect all slots by day and time
+        const slotsByDay = {};
+        
+        timetableRows.each(function() {
+            const row = $(this);
+            const dayOfWeek = row.find('[data-field="dayOfWeek"]').text().trim();
+            const startTime = row.find('[data-field="startTime"]').text().trim();
+            const endTime = row.find('[data-field="endTime"]').text().trim();
+            const subject = row.find('[data-field="subject"]').text().trim();
+            const location = row.find('[data-field="location"]').text().trim();
+            const type = row.find('[data-field="type"]').text().trim().toLowerCase();
+            
+            if (!dayOfWeek || !startTime || !subject) {
+                return;
+            }
+            
+            if (!slotsByDay[dayOfWeek]) {
+                slotsByDay[dayOfWeek] = [];
+            }
+            
+            // Parse start and end times - handle both 12-hour and 24-hour formats
+            const parseTime = (timeStr) => {
+                // Handle different time formats
+                let cleanTime = timeStr.trim();
+                
+                // Check if it has AM/PM
+                const hasAmPm = /\s*(AM|PM|am|pm)\s*/.test(cleanTime);
+                
+                if (hasAmPm) {
+                    // 12-hour format
+                    const isPM = /PM|pm/.test(cleanTime);
+                    cleanTime = cleanTime.replace(/\s*(AM|PM|am|pm)\s*/g, '');
+                    const [hours, minutes = 0] = cleanTime.split(':').map(Number);
+                    let hour24 = hours;
+                    if (isPM && hours !== 12) hour24 += 12;
+                    if (!isPM && hours === 12) hour24 = 0;
+                    return hour24 + (minutes / 60);
+                } else {
+                    // 24-hour format or just number
+                    const [hours, minutes = 0] = cleanTime.split(':').map(Number);
+                    return hours + (minutes / 60);
+                }
+            };
+            
+            const startHour = parseTime(startTime);
+            const endHour = parseTime(endTime);
+            
+            slotsByDay[dayOfWeek].push({
+                dayOfWeek,
+                startTime,
+                endTime,
+                subject,
+                location,
+                type,
+                startHour,
+                endHour,
+                row
+            });
+        });
+        
+        // Second pass: for each day, group overlapping slots and position them
+        Object.keys(slotsByDay).forEach(dayOfWeek => {
+            const daySlots = slotsByDay[dayOfWeek];
+            console.log(`Processing ${daySlots.length} slots for ${dayOfWeek}`);
+            
+            // Find overlapping groups
+            const overlapGroups = [];
+            
+            daySlots.forEach((slot, index) => {
+                // Check if this slot belongs to any existing group
+                let addedToGroup = false;
+                
+                for (let groupIndex = 0; groupIndex < overlapGroups.length; groupIndex++) {
+                    const group = overlapGroups[groupIndex];
+                    
+                    // Check if slot overlaps with any slot in this group
+                    const overlapsWithGroup = group.some(groupSlot => {
+                        return !(slot.endHour <= groupSlot.startHour || slot.startHour >= groupSlot.endHour);
+                    });
+                    
+                    if (overlapsWithGroup) {
+                        group.push(slot);
+                        addedToGroup = true;
+                        break;
+                    }
+                }
+                
+                // If not added to any group, create a new group
+                if (!addedToGroup) {
+                    overlapGroups.push([slot]);
+                }
+            });
+            
+            console.log(`Found ${overlapGroups.length} overlap groups for ${dayOfWeek}`);
+            
+            // Position each group
+            overlapGroups.forEach((group, groupIndex) => {
+                console.log(`Group ${groupIndex} has ${group.length} slots`);
+                
+                if (group.length === 1) {
+                    // Single slot - use full height
+                    positionSlot(group[0], 0, false);
+                } else {
+                    // Multiple overlapping slots - use stacked layout
+                    group.forEach((slot, slotIndex) => {
+                        positionSlot(slot, slotIndex, true, group.length);
+                    });
+                }
+            });
+        });
+        
+        console.log('Calendar population completed');
+    }
+    
+    // Helper function to position a single slot
+    function positionSlot(slot, stackIndex, isStacked, totalStackedSlots = 1) {
+        const { dayOfWeek, startTime, endTime, subject, location, type, startHour, endHour } = slot;
+        
+        console.log(`Positioning ${subject} (${startTime} - ${endTime}) - Stack: ${stackIndex}/${totalStackedSlots}, Stacked: ${isStacked}`);
+        
+        // Find the corresponding calendar cell
+        const dayRow = $(`.calendar-row[data-day="${dayOfWeek}"]`);
+        if (dayRow.length === 0) {
+            console.log('Day row not found for:', dayOfWeek);
+            return;
+        }
+        
+        // Calculate duration in hours
+        const durationHours = endHour - startHour;
+        
+        // Calculate which time slot this class starts in (9 AM = index 0)
+        const startSlotIndex = Math.max(0, Math.floor(startHour - 9));
+        
+        // Calculate the position within the starting slot (0 = start of hour, 0.5 = 30 minutes)
+        const startOffsetInSlot = (startHour - 9) - startSlotIndex;
+        
+        if (startSlotIndex < 0 || startHour >= 20 || endHour <= 9 || durationHours <= 0) {
+            return;
+        }
+        
+        // Find the starting time cell
+        const startCell = dayRow.find('.time-cell').eq(startSlotIndex);
+        if (startCell.length === 0) {
+            return;
+        }
+        
+        // Mark the starting cell as having a class
+        startCell.addClass('has-class');
+        
+        // Create class block HTML with standardized time format in title
+        const classBlock = $(`
+            <div class="class-block ${type}" title="${subject} - ${location} (${startTime} - ${endTime})" data-start-time="${startTime}" data-end-time="${endTime}">
+                <div class="subject">${subject}</div>
+                <div class="time">${startTime} - ${endTime}</div>
+                <div class="location">${location}</div>
+            </div>
+        `);
+        
+        // Calculate positioning variables upfront
+        const cellWidth = startCell.outerWidth();
+        const blockWidthPercent = durationHours * 100;
+        const leftOffsetPercent = startOffsetInSlot * 100;
+        
+        // Calculate how many full columns this class might span
+        const endSlotIndex = Math.floor((endHour - 9));
+        const spansMultipleColumns = endSlotIndex > startSlotIndex;
+        
+        // Make the starting cell position relative to contain the absolute positioned block
+        startCell.css('position', 'relative');
+        
+        if (!isStacked) {
+            // Single slot - takes full cell height
+            if (spansMultipleColumns) {
+                // For classes spanning multiple columns, calculate total width in pixels
+                const numberOfColumns = durationHours;
+                const totalWidthPx = (numberOfColumns * cellWidth) - 2; // -2 for border adjustment
+                const leftOffsetPx = startOffsetInSlot * cellWidth;
+                
+                classBlock.css({
+                    'position': 'absolute',
+                    'width': `${totalWidthPx}px`,
+                    'left': `${leftOffsetPx}px`,
+                    'top': '1px',
+                    'bottom': '1px',
+                    'z-index': '10'
+                });
+                
+                // Mark all affected columns as having a class
+                for (let i = startSlotIndex; i <= endSlotIndex && i < 11; i++) {
+                    const cell = dayRow.find('.time-cell').eq(i);
+                    if (cell.length > 0) {
+                        cell.addClass('has-class');
+                    }
+                }
+            } else {
+                // For classes within a single column, use percentage-based positioning
+                classBlock.css({
+                    'position': 'absolute',
+                    'width': `${blockWidthPercent}%`,
+                    'left': `${leftOffsetPercent}%`,
+                    'top': '1px',
+                    'bottom': '1px',
+                    'z-index': '10'
+                });
+            }
+        } else {
+            // Stacked slots - calculate dynamic height to fill the cell
+            const minCellHeight = 80; // Match CSS min-height
+            const currentCellHeight = startCell.height() || minCellHeight;
+            
+            // For many stacked slots, ensure we have enough height for readability
+            // Increase minimum height per slot for better visibility when stacking
+            const minHeightPerSlot = totalStackedSlots <= 2 ? 40 : (totalStackedSlots <= 3 ? 50 : 60); // Progressive increase
+            const recommendedHeight = Math.max(minCellHeight, totalStackedSlots * minHeightPerSlot);
+            const cellHeight = Math.max(currentCellHeight, recommendedHeight);
+            
+            // Set the cell height if it needs to be increased
+            if (cellHeight > currentCellHeight) {
+                startCell.css('min-height', `${cellHeight}px`);
+            }
+            
+            const availableHeight = cellHeight - 4; // Leave 2px top and bottom margin
+            const blockHeight = Math.floor(availableHeight / totalStackedSlots); // Divide available height equally
+            const topOffset = stackIndex * blockHeight + 2; // +2 for top margin
+            
+            console.log(`Stacked positioning: totalSlots=${totalStackedSlots}, minHeightPerSlot=${minHeightPerSlot}px, cellHeight=${cellHeight}px, availableHeight=${availableHeight}px, blockHeight=${blockHeight}px, top=${topOffset}px`);
+            
+            if (spansMultipleColumns) {
+                // For classes spanning multiple columns, calculate total width in pixels
+                const numberOfColumns = durationHours;
+                const totalWidthPx = (numberOfColumns * cellWidth) - 2; // -2 for border adjustment
+                const leftOffsetPx = startOffsetInSlot * cellWidth;
+                
+                classBlock.css({
+                    'position': 'absolute',
+                    'width': `${totalWidthPx}px`,
+                    'left': `${leftOffsetPx}px`,
+                    'top': `${topOffset}px`,
+                    'height': `${blockHeight}px`,
+                    'z-index': `${10 + stackIndex}`
+                });
+                
+                // Mark all affected columns as having a class
+                for (let i = startSlotIndex; i <= endSlotIndex && i < 11; i++) {
+                    const cell = dayRow.find('.time-cell').eq(i);
+                    if (cell.length > 0) {
+                        cell.addClass('has-class');
+                        // Ensure all spanned cells have the same height
+                        if (cellHeight > cell.height()) {
+                            cell.css('min-height', `${cellHeight}px`);
+                        }
+                    }
+                }
+            } else {
+                // For classes within a single column, use percentage-based positioning
+                classBlock.css({
+                    'position': 'absolute',
+                    'width': `${blockWidthPercent}%`,
+                    'left': `${leftOffsetPercent}%`,
+                    'top': `${topOffset}px`,
+                    'height': `${blockHeight}px`,
+                    'z-index': `${10 + stackIndex}`
+                });
+            }
+        }
+        
+        // Append the class block to the starting cell
+        startCell.append(classBlock);
+    }
+    
+    // Function to populate week dates in calendar
+    function populateWeekDates() {
+        // Get the selected week from the dropdown
+        const selectedWeek = $('#weekSelect').val();
+        if (!selectedWeek) return;
+        
+        // Extract actual dates from the timetable data
+        const timetableRows = $('#timetableData tbody tr');
+        const dayDateMap = {};
+        
+        // Collect dates for each day from the timetable data
+        timetableRows.each(function() {
+            const row = $(this);
+            const dayOfWeek = row.find('[data-field="dayOfWeek"]').text().trim();
+            const dateStr = row.find('[data-field="date"]').text().trim();
+            
+            if (dayOfWeek && dateStr && !dayDateMap[dayOfWeek]) {
+                // Parse the date and format it as dd/mm/yyyy
+                const date = new Date(dateStr);
+                if (!isNaN(date.getTime())) {
+                    const formattedDate = date.toLocaleDateString('en-GB', { 
+                        day: '2-digit', 
+                        month: '2-digit',
+                        year: 'numeric'
+                    });
+                    dayDateMap[dayOfWeek] = formattedDate;
+                }
+            }
+        });
+        
+        // If we have at least one date, calculate the dates for all days of the week
+        if (Object.keys(dayDateMap).length > 0) {
+            // Find the first available date to use as reference
+            const firstAvailableDay = Object.keys(dayDateMap)[0];
+            const firstDate = new Date(Object.values(dayDateMap)[0].split('/').reverse().join('-')); // Convert dd/mm/yyyy to yyyy-mm-dd
+            
+            // Map day names to their index (Monday = 0, Sunday = 6)
+            const dayIndexMap = {
+                'Monday': 0, 'Tuesday': 1, 'Wednesday': 2, 'Thursday': 3,
+                'Friday': 4, 'Saturday': 5, 'Sunday': 6
+            };
+            
+            // Calculate the Monday of this week based on the reference date
+            const firstDayIndex = dayIndexMap[firstAvailableDay];
+            const mondayDate = new Date(firstDate);
+            mondayDate.setDate(firstDate.getDate() - firstDayIndex);
+            
+            // Generate dates for all days of the week
+            const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            daysOfWeek.forEach((day, index) => {
+                const dayDate = new Date(mondayDate);
+                dayDate.setDate(mondayDate.getDate() + index);
+                
+                const formattedDate = dayDate.toLocaleDateString('en-GB', { 
+                    day: '2-digit', 
+                    month: '2-digit',
+                    year: 'numeric'
+                });
+                
+                const dateLabel = $(`.date-label[data-day="${day}"]`);
+                dateLabel.text(formattedDate);
+            });
+        } else {
+            // If no timetable data, clear all dates
+            const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            daysOfWeek.forEach((day) => {
+                const dateLabel = $(`.date-label[data-day="${day}"]`);
+                dateLabel.text('');
+            });
+        }
+    }
+
+    // Time validation function for client-side
+    function validateTimeRange(startTime, endTime) {
+        // Parse time strings to get hours and minutes
+        const parseTime = (timeString) => {
+            const [hours, minutes] = timeString.split(':').map(Number);
+            return { hours, minutes, totalMinutes: hours * 60 + minutes };
+        };
+
+        const start = parseTime(startTime);
+        const end = parseTime(endTime);
+
+        // Define allowed time range: 9:00 AM (09:00) to 8:00 PM (20:00)
+        const earliestTime = 9 * 60; // 9:00 AM in minutes
+        const latestTime = 20 * 60;  // 8:00 PM in minutes
+
+        // Collect all validation errors
+        const errors = [];
+
+        // Validate start time is within allowed range
+        if (start.totalMinutes < earliestTime) {
+            errors.push('Start time cannot be before 9:00 AM');
+        } else if (start.totalMinutes >= latestTime) {
+            errors.push('Start time cannot be at or after 8:00 PM');
+        }
+
+        // Validate end time is within allowed range
+        if (end.totalMinutes < earliestTime) {
+            errors.push('End time cannot be before 9:00 AM');
+        } else if (end.totalMinutes > latestTime) {
+            errors.push('End time cannot be after 8:00 PM');
+        }
+
+        // Validate that end time is after start time (only if both times are valid)
+        if (errors.length === 0 && end.totalMinutes <= start.totalMinutes) {
+            errors.push('End time must be after start time');
+        }
+
+        // Return validation result
+        if (errors.length > 0) {
+            return {
+                valid: false,
+                error: errors.join('. ')
+            };
+        }
+
+        return { valid: true };
+    }
+
+    // Function to check for slot clashes
+    async function checkSlotClash(date, startTime, endTime, location, excludeSlotId = null) {
+        try {
+            const response = await fetch('/user/api/check-slot-clash', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    date: date,
+                    startTime: startTime,
+                    endTime: endTime,
+                    location: location,
+                    excludeSlotId: excludeSlotId
+                })
+            });
+
+            const data = await response.json();
+            
+            if (!response.ok) {
+                // Show the specific error from the server instead of generic message
+                throw new Error(data.error || 'Failed to check slot clash');
+            }
+
+            return data.data; // Returns { hasClash: boolean, message?: string }
+        } catch (error) {
+            console.error('Error checking slot clash:', error);
+            console.error('Request data:', { date, startTime, endTime, location, excludeSlotId });
+            throw error;
+        }
+    }
+
+    // Function to handle cancel class request submission
+    async function submitCancelRequest() {
+        console.log('submitCancelRequest called'); // Debug log
+        
+        const slotId = document.getElementById('slot-id').value;
+        const newDate = document.getElementById('new-date').value;
+        const newStartTime = document.getElementById('new-start-time').value;
+        const newEndTime = document.getElementById('new-end-time').value;
+        const newLocation = document.getElementById('new-location').value;
+        const reason = document.getElementById('reason').value;
+
+        console.log('Form values:', { slotId, newDate, newStartTime, newEndTime, newLocation, reason }); // Debug log
+
+        // Validate form
+        if (!slotId || !newDate || !newStartTime || !newEndTime || !newLocation || !reason) {
+            console.log('Validation failed - missing fields'); // Debug log
+            alert('Please fill in all required fields.');
+            return;
+        }
+
+        // Validate time range (9 AM to 8 PM)
+        const timeValidation = validateTimeRange(newStartTime, newEndTime);
+        if (!timeValidation.valid) {
+            console.log('Time validation failed:', timeValidation.error); // Debug log
+            alert(timeValidation.error);
+            return;
+        }
+
+        console.log('All validation passed, checking for clashes'); // Debug log
+
+        // Show loading state
+        const submitBtn = document.querySelector('#newRequestModal .btn-danger');
+        const originalBtnText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Checking for clashes...';
+        submitBtn.disabled = true;
+
+        try {
+            // Check for slot clashes for the new scheduled time and location
+            const clashResult = await checkSlotClash(newDate, newStartTime, newEndTime, newLocation);
+            
+            if (clashResult.hasClash) {
+                console.log('Clash detected:', clashResult.message); // Debug log
+                alert(`Slot clash detected: ${clashResult.message}\n\nPlease choose a different time, date, or location.`);
+                submitBtn.innerHTML = originalBtnText;
+                submitBtn.disabled = false;
+                return;
+            }
+
+            console.log('No clash detected, proceeding with API call'); // Debug log
+
+            // Update button text to show we're submitting
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Submitting...';
+
+            // Make API call to submit the request
+            const response = await fetch('/user/api/cancel-class', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    slotId: slotId,
+                    newDate: newDate,
+                    newStartTime: newStartTime,
+                    newEndTime: newEndTime,
+                    newLocation: newLocation,
+                    reason: reason
+                })
+            });
+
+            console.log('Response received:', response.status, response.statusText); // Debug log
+            const data = await response.json();
+            console.log('Response data:', data); // Debug log
+            
+            // Restore button state
+            submitBtn.innerHTML = originalBtnText;
+            submitBtn.disabled = false;
+
+            if (data.success) {
+                alert('Your class cancellation and replacement request has been submitted successfully!\n\n'  +
+                      'You can view the status of your request in "View Own Request" section.');
+                
+                // Close modal and reset form
+                $('#newRequestModal').modal('hide');
+                document.getElementById('cancelClassForm').reset();
+            } else {
+                alert('Error: ' + (data.error || 'Failed to submit request. Please try again.'));
+            }
+        } catch (error) {
+            console.error('Error:', error); // Debug log
+            
+            // Restore button state
+            submitBtn.innerHTML = originalBtnText;
+            submitBtn.disabled = false;
+            
+            if (error.message && error.message.includes('slot clash')) {
+                alert('Error checking for slot clashes. Please check your connection and try again.');
+            } else {
+                alert('Error submitting request. Please check your connection and try again.');
+            }
+        }
+    }
+
+    $(document).ready(function() {
+        let editMode = false;
+        let selectedTimetableId = '{{selectedTimetableId}}';
+        let selectedWeek = {{selectedWeek}};
+
+        // Function to cleanup any lingering Select2 elements that might block scrolling
+        function cleanupSelect2() {
+            // Destroy all Select2 instances in editing cells
+            $('.editing .select2-hidden-accessible').each(function() {
+                try {
+                    $(this).select2('destroy');
+                } catch (e) {
+                    // Ignore errors during cleanup
+                }
+            });
+            
+            // Remove any orphaned dropdown elements
+            $('.select2-dropdown').remove();
+            $('.select2-container--open').removeClass('select2-container--open');
+            
+            // Restore scroll capability
+            $('body').css('overflow', '');
+            $('html').css('overflow', '');
+        }
+
+        // Initialize calendar view if there's timetable data
+        if (selectedTimetableId && selectedWeek) {
+            populateCalendarView();
+        }
+
+        // Add click handler for submit cancel request button
+        $('#submitCancelRequestBtn').on('click', function() {
+            console.log('jQuery click handler triggered'); // Debug log
+            submitCancelRequest();
+        });
+
+        // Format time to AM/PM format for display
+        function formatTimeAMPM(time) {
+            if (!time) return '';
+            const [hours, minutes] = time.split(':');
+            const hour = parseInt(hours);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
+            return `${displayHour}:${minutes} ${ampm}`;
+        }
+
+        // Ensure the correct timetable is selected in the dropdown
+        if (selectedTimetableId) {
+            $('#timetableSelect').val(selectedTimetableId);
+        }
+
+        // Timetable selection change
+        $('#timetableSelect').on('change', function() {
+            const timetableId = $(this).val();
+            if (timetableId) {
+                window.location.href = `/user/timetable?timetableId=${timetableId}&week=1`;
+            } else {
+                window.location.href = '/user/timetable';
+            }
+        });
+
+        // Week selection change - auto load when changed
+        $('#weekSelect').on('change', function() {
+            selectedWeek = $(this).val();
+            if (selectedTimetableId && selectedWeek) {
+                window.location.href = `/user/timetable?timetableId=${selectedTimetableId}&week=${selectedWeek}`;
+            }
+        });
+
+        // Delete Timetable Button
+        $('#deleteTimetableBtn').on('click', function() {
+            if (!selectedTimetableId) {
+                showNotification('No timetable selected', 'error');
+                return;
+            }
+
+            // Show delete confirmation modal
+            $('#deleteTimetableModal').modal('show');
+        });
+
+        // Confirm delete timetable
+        $('#confirmDeleteTimetable').on('click', function() {
+            if (!selectedTimetableId) return;
+
+            $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Deleting...');
+            
+            $.ajax({
+                url: `/user/api/timetables/${selectedTimetableId}`,
+                method: 'DELETE',
+                success: function(response) {
+                    if (response.success) {
+                        $('#deleteTimetableModal').modal('hide');
+                        showNotification('Timetable deleted successfully', 'success');
+                        setTimeout(function() {
+                            window.location.href = '/user/timetable';
+                        }, 1000);
+                    } else {
+                        showNotification(response.error || 'Error deleting timetable', 'error');
+                    }
+                },
+                error: function() {
+                    showNotification('Error deleting timetable', 'error');
+                },
+                complete: function() {
+                    $('#confirmDeleteTimetable').prop('disabled', false).html('<i class="fas fa-trash mr-1"></i>Delete Timetable');
+                }
+            });
+        });
+
+        // Create Timetable Modal
+        $('#createTimetableBtn').on('click', function() {
+            $('#createTimetableModal').modal('show');
+        });
+
+        // Programme selection change (load semesters)
+        $('#timetable-programme').on('change', function() {
+            const programmeId = $(this).val();
+            const semesterSelect = $('#timetable-semester');
+            
+            semesterSelect.prop('disabled', true).html('<option value="">Loading...</option>');
+            
+            if (programmeId) {
+                $.get(`/user/api/semesters/${programmeId}`)
+                    .done(function(response) {
+                        if (response.success) {
+                            semesterSelect.html('<option value="">Select Semester</option>');
+                            response.data.forEach(function(semester) {
+                                semesterSelect.append(`<option value="${semester._id}">Semester ${semester.semesterNumber} (${semester.semesterType} - ${semester.totalWeeks} weeks)</option>`);
+                            });
+                            semesterSelect.prop('disabled', false);
+                        }
+                    })
+                    .fail(function() {
+                        semesterSelect.html('<option value="">Error loading semesters</option>');
+                    });
+            } else {
+                semesterSelect.html('<option value="">Select Semester</option>');
+            }
+        });
+
+        // Confirm create timetable
+        $('#confirmCreateTimetable').on('click', function() {
+            const formData = {
+                programmeId: $('#timetable-programme').val(),
+                semesterId: $('#timetable-semester').val(),
+                academicYear: $('#timetable-academic-year').val()
+            };
+
+            if (!formData.programmeId || !formData.semesterId || !formData.academicYear) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Creating...');
+
+            $.post('/user/api/timetables', formData)
+                .done(function(response) {
+                    if (response.success) {
+                        showNotification('Timetable created successfully!', 'success');
+                        $('#createTimetableModal').modal('hide');
+                        // Redirect to the new timetable
+                        setTimeout(() => {
+                            window.location.href = `/user/timetable?timetableId=${response.data._id}&week=1`;
+                        }, 1000);
+                    } else {
+                        showNotification(response.error || 'Error creating timetable', 'error');
+                    }
+                })
+                .fail(function() {
+                    showNotification('Error creating timetable', 'error');
+                })
+                .always(function() {
+                    $('#confirmCreateTimetable').prop('disabled', false).html('Create Timetable');
+                });
+        });
+
+        // Setup Week 1 Modal
+        $('#setupWeekBtn').on('click', function() {
+            $('#setupWeekModal').modal('show');
+            setTimeout(async () => {
+                addSlotTemplate(); // Add initial slot template
+            }, 100);
+        });
+
+        // Add slot template
+        $('#addSlotTemplateBtn').on('click', addSlotTemplate);
+
+        function addSlotTemplate() {
+            const slotCount = $('#slotsContainer .slot-template').length + 1;
+            const template = `
+                <div class="slot-template" data-slot="${slotCount}">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0">Slot ${slotCount}</h6>
+                        <button type="button" class="btn btn-sm btn-danger remove-slot">Remove</button>
+                    </div>
+                    <div class="form-row">
+                        <div class="col-md-3">
+                            <select class="form-control form-control-sm slot-day" required>
+                                <option value="">Day</option>
+                                <option value="Monday">Monday</option>
+                                <option value="Tuesday">Tuesday</option>
+                                <option value="Wednesday">Wednesday</option>
+                                <option value="Thursday">Thursday</option>
+                                <option value="Friday">Friday</option>
+                                <option value="Saturday">Saturday</option>
+                                <option value="Sunday">Sunday</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="date" class="form-control form-control-sm slot-date" required>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="time" class="form-control form-control-sm slot-start-time" min="09:00" max="20:00" required>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="time" class="form-control form-control-sm slot-end-time" min="09:00" max="20:00" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="col-md-4">
+                            <select class="form-control form-control-sm slot-subject searchable-dropdown-recurring" required>
+                                <option value="">Course</option>
+                                <!-- Options will be loaded dynamically -->
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control form-control-sm slot-location" placeholder="Location" required>
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-control form-control-sm slot-type" required>
+                                <option value="">Type</option>
+                                <option value="Lecture">Lecture</option>
+                                <option value="Tutorial">Tutorial</option>
+                                <option value="Practical">Practical</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            `;
+            $('#slotsContainer').append(template);
+            
+            // Initialize Select2 for the newly added subject dropdown
+            setTimeout(async () => {
+                const $newSelect = $('#slotsContainer .slot-template:last-child .searchable-dropdown-recurring');
+                const courses = await loadCourses();
+                populateCourseOptions($newSelect, courses);
+                initializeSubjectDropdown($newSelect, $('#setupWeekModal'));
+                
+                // Ensure consistent styling for the new select
+                setTimeout(() => {
+                    const $container = $newSelect.next('.select2-container');
+                    $container.find('.select2-selection--single').css({
+                        'height': '45px',
+                        'min-height': '45px',
+                        'border': '1px solid #cad1d7',
+                        'border-radius': '0.25rem'
+                    });
+                    $container.find('.select2-selection__rendered').css({
+                        'color': '#8898aa',
+                        'line-height': '43px',
+                        'font-size': '0.875rem'
+                    });
+                }, 50);
+            }, 100);
+        }
+
+        // Remove slot template
+        $(document).on('click', '.remove-slot', function() {
+            $(this).closest('.slot-template').remove();
+        });
+
+        // Confirm setup week
+        $('#confirmSetupWeek').on('click', async function() {
+            const slots = [];
+            let isValid = true;
+            let errorMessage = '';
+
+            $('#slotsContainer .slot-template').each(function() {
+                const slot = {
+                    dayOfWeek: $(this).find('.slot-day').val(),
+                    date: $(this).find('.slot-date').val(),
+                    startTime: $(this).find('.slot-start-time').val(),
+                    endTime: $(this).find('.slot-end-time').val(),
+                    subject: $(this).find('.slot-subject').val(),
+                    location: $(this).find('.slot-location').val(),
+                    type: $(this).find('.slot-type').val(),
+                    isRecurring: true
+                };
+
+                // Validate required fields
+                if (!slot.dayOfWeek || !slot.date || !slot.startTime || !slot.endTime || 
+                    !slot.subject || !slot.location || !slot.type) {
+                    isValid = false;
+                    errorMessage = 'Please fill in all required fields for all slots';
+                    return false;
+                }
+
+                // Validate time range (9 AM to 8 PM)
+                const timeValidation = validateTimeRange(slot.startTime, slot.endTime);
+                if (!timeValidation.valid) {
+                    isValid = false;
+                    errorMessage = `Slot "${slot.subject}": ${timeValidation.error}`;
+                    return false;
+                }
+
+                slots.push(slot);
+            });
+
+            if (!isValid) {
+                showNotification(errorMessage, 'error');
+                return;
+            }
+
+            if (slots.length === 0) {
+                showNotification('Please add at least one slot', 'error');
+                return;
+            }
+
+            // Show loading state
+            $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Creating slots...');
+
+            // Send slots directly to server for validation and creation
+            $.ajax({
+                url: `/user/api/timetables/${selectedTimetableId}/slots/recurring`,
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    weekNumber: 1,
+                    slots: slots
+                })
+            })
+                .done(function(response) {
+                    if (response.success) {
+                        showNotification('Recurring slots created successfully!', 'success');
+                        $('#setupWeekModal').modal('hide');
+                        // Reload the page to show the new slots
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 1000);
+                    } else {
+                        showNotification(response.error || 'Error creating slots', 'error');
+                    }
+                })
+                .fail(function(xhr) {
+                    console.error('Server error:', xhr.responseJSON);
+                    let errorMessage = 'Error creating slots';
+                    
+                    if (xhr.responseJSON && xhr.responseJSON.error) {
+                        errorMessage = xhr.responseJSON.error;
+                        
+                        // Format multi-line error messages for better display
+                        if (errorMessage.includes('\n')) {
+                            // Convert newlines to HTML breaks for better display
+                            errorMessage = errorMessage.replace(/\n/g, '<br>');
+                            
+                            // Create a more detailed error display
+                            const errorHtml = `
+                                <div style="text-align: left;">
+                                    <strong>Slot creation failed:</strong><br>
+                                    ${errorMessage}
+                                </div>
+                            `;
+                            
+                            // Show detailed error using existing function (it supports HTML)
+                            showNotification(errorHtml, 'error');
+                            return;
+                        }
+                    }
+                    
+                    showNotification(errorMessage, 'error');
+                })
+                .always(function() {
+                    $('#confirmSetupWeek').prop('disabled', false).html('Create Recurring Slots');
+                });
+        });
+
+        // Add single slot
+        $('#addSlotBtn').on('click', function() {
+            // Clear any previous validation warnings
+            $('.clash-warning').remove();
+            // Reset the form
+            $('#addSlotForm')[0].reset();
+            $('#addSlotModal').modal('show');
+        });
+
+        // Confirm add single slot
+        $('#confirmAddSlot').on('click', async function() {
+            const slotData = {
+                dayOfWeek: $('#slot-day').val(),
+                date: $('#slot-date').val(),
+                startTime: $('#slot-start-time').val(),
+                endTime: $('#slot-end-time').val(),
+                subject: $('#slot-subject').val(),
+                location: $('#slot-location').val(),
+                type: $('#slot-type').val()
+            };
+
+            if (!slotData.dayOfWeek || !slotData.date || !slotData.startTime || 
+                !slotData.endTime || !slotData.subject || !slotData.location || !slotData.type) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            // Validate time range (9 AM to 8 PM)
+            const timeValidation = validateTimeRange(slotData.startTime, slotData.endTime);
+            if (!timeValidation.valid) {
+                showNotification(timeValidation.error, 'error');
+                return;
+            }
+
+            // Show loading state
+            $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Checking for clashes...');
+
+            try {
+                // Check for slot clashes
+                const clashResult = await checkSlotClash(slotData.date, slotData.startTime, slotData.endTime, slotData.location);
+                
+                if (clashResult.hasClash) {
+                    showNotification(`Slot clash detected: ${clashResult.message}`, 'error');
+                    $(this).prop('disabled', false).html('Add Slot');
+                    return;
+                }
+
+                // Update button text to show we're adding the slot
+                $(this).html('<i class="fas fa-spinner fa-spin mr-1"></i>Adding...');
+
+                // No clash, proceed with adding the slot
+                $.ajax({
+                    url: `/user/api/timetables/${selectedTimetableId}/slots`,
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        weekNumber: selectedWeek,
+                        ...slotData
+                    })
+                })
+                    .done(function(response) {
+                        if (response.success) {
+                            showNotification('Slot added successfully!', 'success');
+                            $('#addSlotModal').modal('hide');
+                            // Reload the page to show the new slot
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 1000);
+                        } else {
+                            showNotification(response.error || 'Error adding slot', 'error');
+                        }
+                    })
+                    .fail(function() {
+                        showNotification('Error adding slot', 'error');
+                    })
+                    .always(function() {
+                        $('#confirmAddSlot').prop('disabled', false).html('Add Slot');
+                    });
+            } catch (clashError) {
+                console.error('Error checking for clashes:', clashError);
+                // Show the specific error message instead of generic message
+                showNotification(clashError.message || 'Error checking for slot clashes. Please try again.', 'error');
+                $(this).prop('disabled', false).html('Add Slot');
+            }
+        });
+
+        // Toggle edit mode
+        $('#toggleEditBtn').on('click', function() {
+            // Clean up any existing Select2 instances before toggling
+            cleanupSelect2();
+            
+            editMode = !editMode;
+            $('body').toggleClass('edit-mode', editMode);
+            
+            console.log('Edit mode toggled:', editMode);
+            
+            if (editMode) {
+                $(this).html('<i class="fas fa-eye mr-1"></i>View Mode').removeClass('btn-primary').addClass('btn-warning');
+                $('.edit-mode-only').show();
+                // Hide calendar view button in edit mode
+                $('#toggleViewBtn').hide();
+                showNotification('Edit mode enabled. Click on cells to edit them.', 'info');
+                console.log('Edit mode enabled, found', $('.editable-cell').length, 'editable cells');
+            } else {
+                // Clean up again when exiting edit mode
+                cleanupSelect2();
+                $(this).html('<i class="fas fa-edit mr-1"></i>Edit Mode').removeClass('btn-warning').addClass('btn-primary');
+                $('.edit-mode-only').hide();
+                // Show calendar view button when edit mode is disabled (only if not in calendar view)
+                if ($('#tableView').is(':visible')) {
+                    $('#toggleViewBtn').show();
+                }
+                showNotification('Edit mode disabled.', 'info');
+            }
+        });
+
+        // Toggle between table and calendar view
+        $('#toggleViewBtn').on('click', function() {
+            // Clean up any Select2 instances before switching views
+            cleanupSelect2();
+            
+            const tableView = $('#tableView');
+            const calendarView = $('#calendarView');
+            const filterContainer = $('.filter-container');
+            
+            if (tableView.is(':visible')) {
+                // Switch to calendar view
+                tableView.hide();
+                calendarView.show();
+                filterContainer.hide(); // Hide filter controls in calendar view
+                $(this).html('<i class="fas fa-table mr-1"></i>Table View').removeClass('btn-info').addClass('btn-secondary');
+                // Hide add slot, add recurring slot, and edit mode buttons in calendar view
+                $('#addSlotBtn, #setupWeekBtn, #toggleEditBtn').hide();
+                populateCalendarView();
+                showNotification('Switched to calendar view', 'info');
+            } else {
+                // Switch to table view
+                calendarView.hide();
+                tableView.show();
+                filterContainer.show(); // Show filter controls in table view
+                $(this).html('<i class="fas fa-calendar-alt mr-1"></i>Calendar View').removeClass('btn-secondary').addClass('btn-info');
+                // Show add slot, add recurring slot, and edit mode buttons in table view
+                $('#addSlotBtn, #setupWeekBtn, #toggleEditBtn').show();
+                showNotification('Switched to table view', 'info');
+            }
+        });
+
+        // Handle calendar cell clicks
+        $(document).on('click', '.class-block', function(e) {
+            e.stopPropagation();
+            const subject = $(this).find('.subject').text();
+            const location = $(this).find('.location').text();
+            const time = $(this).find('.time').text();
+            
+            // Show class details in a tooltip or modal
+            showNotification(`${subject} at ${location} (${time})`, 'info');
+        });
+
+        // Handle editable cell clicks in edit mode
+        $(document).on('click', '.edit-mode .editable-cell', function() {
+            if ($(this).hasClass('editing')) return; // Already editing
+            
+            const cell = $(this);
+            const currentValue = cell.text().trim();
+            const field = cell.data('field');
+            const row = cell.closest('tr');
+            const slotId = row.data('slot-id'); // Get MongoDB _id from row data attribute
+            
+            // Skip slotId field - it should not be editable
+            if (field === 'slotId') {
+                return;
+            }
+            
+            console.log('Cell clicked:', {
+                field: field,
+                currentValue: currentValue,
+                slotId: slotId,
+                hasOriginalTime: cell.data('original-time') !== undefined
+            });
+            
+            // For time fields, use the original time value for editing
+            let editValue = currentValue;
+            if ((field === 'startTime' || field === 'endTime') && cell.data('original-time')) {
+                editValue = cell.data('original-time');
+                console.log('Using original time for editing:', editValue);
+            }
+            
+            // Create input based on field type
+            let input;
+            if (field === 'date') {
+                input = $(`<input type="date" class="form-control form-control-sm" value="${editValue}">`);
+            } else if (field === 'startTime' || field === 'endTime') {
+                input = $(`<input type="time" class="form-control form-control-sm" value="${editValue}" min="09:00" max="20:00">`);
+            } else if (field === 'subject') {
+                // Create searchable dropdown for subject field
+                input = $(`<select class="form-control form-control-sm editable-subject-dropdown" data-current-value="${currentValue}">
+                    <option value="">Select Course</option>
+                </select>`);
+            } else if (field === 'type') {
+                input = $(`
+                    <select class="form-control form-control-sm">
+                        <option value="Lecture" ${currentValue === 'Lecture' ? 'selected' : ''}>Lecture</option>
+                        <option value="Tutorial" ${currentValue === 'Tutorial' ? 'selected' : ''}>Tutorial</option>
+                        <option value="Practical" ${currentValue === 'Practical' ? 'selected' : ''}>Practical</option>
+                    </select>
+                `);
+            } else if (field === 'dayOfWeek') {
+                input = $(`
+                    <select class="form-control form-control-sm">
+                        <option value="Monday" ${currentValue === 'Monday' ? 'selected' : ''}>Monday</option>
+                        <option value="Tuesday" ${currentValue === 'Tuesday' ? 'selected' : ''}>Tuesday</option>
+                        <option value="Wednesday" ${currentValue === 'Wednesday' ? 'selected' : ''}>Wednesday</option>
+                        <option value="Thursday" ${currentValue === 'Thursday' ? 'selected' : ''}>Thursday</option>
+                        <option value="Friday" ${currentValue === 'Friday' ? 'selected' : ''}>Friday</option>
+                        <option value="Saturday" ${currentValue === 'Saturday' ? 'selected' : ''}>Saturday</option>
+                        <option value="Sunday" ${currentValue === 'Sunday' ? 'selected' : ''}>Sunday</option>
+                    </select>
+                `);
+            } else {
+                input = $(`<input type="text" class="form-control form-control-sm" value="${editValue}">`);
+            }
+            
+            // Replace cell content with input
+            cell.addClass('editing').html(input);
+            
+            // Special handling for subject field with Select2
+            if (field === 'subject') {
+                // Load courses and initialize Select2 for subject field
+                loadCourses().then(courses => {
+                    populateCourseOptions(input, courses);
+                    
+                    // Set the current value if it exists
+                    if (currentValue && currentValue.trim()) {
+                        input.val(currentValue);
+                    }
+                    
+                    // Initialize Select2
+                    input.select2({
+                        placeholder: "Select Course",
+                        allowClear: true,
+                        width: 'element',
+                        dropdownParent: cell.closest('.card, .container-fluid'),
+                        theme: 'default',
+                        dropdownAutoWidth: false,
+                        closeOnSelect: true
+                    });
+                    
+                    // Apply consistent styling
+                    setTimeout(() => {
+                        const $container = input.next('.select2-container');
+                        $container.css({
+                            'width': '100%',
+                            'max-width': '200px' // Limit the width to prevent it from being too wide
+                        });
+                        $container.find('.select2-selection--single').css({
+                            'height': '31px',
+                            'min-height': '31px',
+                            'border': '1px solid #cad1d7',
+                            'border-radius': '0.25rem',
+                            'width': '100%'
+                        });
+                        $container.find('.select2-selection__rendered').css({
+                            'color': '#8898aa',
+                            'line-height': '29px',
+                            'font-size': '0.875rem'
+                        });
+                        
+                        // Also limit dropdown width
+                        $container.find('.select2-dropdown').css({
+                            'max-width': '200px'
+                        });
+                    }, 10);
+                    
+                    // Focus the Select2 without immediately opening to prevent scroll issues
+                    setTimeout(() => {
+                        input.select2('focus');
+                    }, 50);
+                });
+            } else {
+                input.focus();
+            }
+            
+            // For text inputs, select all text so user can immediately type new value
+            if (input.is('input[type="text"]') || input.is('input[type="date"]') || input.is('input[type="time"]')) {
+                input.select();
+            }
+            
+            // Handle save on blur or enter
+            let isSaving = false; // Flag to prevent multiple save calls
+            async function saveCell() {
+                if (isSaving) {
+                    console.log('Save already in progress, skipping...');
+                    return; // Prevent multiple simultaneous calls
+                }
+                isSaving = true;
+                
+                const newValue = input.val();
+                
+                // Validate that subject/course field cannot be empty
+                if (field === 'subject' && (!newValue || newValue.trim() === '')) {
+                    showNotification('Course field cannot be empty. Please select a course.', 'error');
+                    
+                    // Clean up Select2 if it was a subject field
+                    if (input.hasClass('select2-hidden-accessible')) {
+                        input.select2('destroy');
+                    }
+                    
+                    // Revert to original value
+                    cell.removeClass('editing').text(currentValue);
+                    
+                    // Delay resetting the flag to prevent rapid-fire attempts
+                    setTimeout(() => {
+                        isSaving = false;
+                    }, 500);
+                    return;
+                }
+                
+                // For time fields, compare with original time value
+                const compareValue = (field === 'startTime' || field === 'endTime') ? editValue : currentValue;
+                
+                if (newValue === compareValue) {
+                    // Clean up Select2 if it was a subject field
+                    if (field === 'subject' && input.hasClass('select2-hidden-accessible')) {
+                        input.select2('destroy');
+                    }
+                    
+                    // No change, just revert
+                    cell.removeClass('editing').text(currentValue);
+                    isSaving = false;
+                    return;
+                }
+                
+                // Validate time fields
+                if ((field === 'startTime' || field === 'endTime') && newValue) {
+                    const timeRegex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/;
+                    if (!timeRegex.test(newValue)) {
+                        showNotification('Invalid time format. Please use HH:MM format', 'error');
+                        input.focus();
+                        setTimeout(() => {
+                            isSaving = false;
+                        }, 500);
+                        return;
+                    }
+                    
+                    // Validate time range (9 AM to 8 PM)
+                    const currentStartTime = field === 'startTime' ? newValue : 
+                        row.find('[data-field="startTime"]').data('original-time') || 
+                        row.find('[data-field="startTime"]').text().trim();
+                    const currentEndTime = field === 'endTime' ? newValue : 
+                        row.find('[data-field="endTime"]').data('original-time') || 
+                        row.find('[data-field="endTime"]').text().trim();
+                    
+                    // Convert AM/PM format to 24-hour format if needed
+                    const convertToTime = (timeStr) => {
+                        if (timeStr.includes('AM') || timeStr.includes('PM')) {
+                            const time = timeStr.replace(/\s+/g, '').toLowerCase();
+                            if (time.includes('am')) {
+                                const hourMin = time.replace('am', '');
+                                const [hour, min] = hourMin.split(':');
+                                return `${hour.padStart(2, '0')}:${min || '00'}`;
+                            } else {
+                                const hourMin = time.replace('pm', '');
+                                const [hour, min] = hourMin.split(':');
+                                const hour24 = parseInt(hour) === 12 ? 12 : parseInt(hour) + 12;
+                                return `${hour24}:${min || '00'}`;
+                            }
+                        }
+                        return timeStr;
+                    };
+                    
+                    const startTime24 = convertToTime(currentStartTime);
+                    const endTime24 = convertToTime(currentEndTime);
+                    
+                    const timeValidation = validateTimeRange(startTime24, endTime24);
+                    if (!timeValidation.valid) {
+                        showNotification(timeValidation.error, 'error');
+                        input.focus();
+                        setTimeout(() => {
+                            isSaving = false;
+                        }, 500);
+                        return;
+                    }
+                }
+
+                // Check for slot clashes if time, date, or location is being changed
+                const needsClashCheck = field === 'startTime' || field === 'endTime' || field === 'date' || field === 'location';
+                
+                if (needsClashCheck) {
+                    // Show loading indicator
+                    cell.html('<i class="fas fa-spinner fa-spin"></i>');
+                    
+                    try {
+                        // Get current slot data for clash checking
+                        const currentDate = field === 'date' ? newValue : 
+                            row.find('[data-field="date"]').text().trim();
+                        const currentStartTime = field === 'startTime' ? newValue : 
+                            row.find('[data-field="startTime"]').data('original-time') || 
+                            row.find('[data-field="startTime"]').text().trim();
+                        const currentEndTime = field === 'endTime' ? newValue : 
+                            row.find('[data-field="endTime"]').data('original-time') || 
+                            row.find('[data-field="endTime"]').text().trim();
+                        const currentLocation = field === 'location' ? newValue :
+                            row.find('[data-field="location"]').text().trim();
+
+                        // Convert AM/PM to 24-hour format for API call
+                        const convertToTime = (timeStr) => {
+                            if (timeStr.includes('AM') || timeStr.includes('PM')) {
+                                const time = timeStr.replace(/\s+/g, '').toLowerCase();
+                                if (time.includes('am')) {
+                                    const hourMin = time.replace('am', '');
+                                    const [hour, min] = hourMin.split(':');
+                                    return `${hour.padStart(2, '0')}:${min || '00'}`;
+                                } else {
+                                    const hourMin = time.replace('pm', '');
+                                    const [hour, min] = hourMin.split(':');
+                                    const hour24 = parseInt(hour) === 12 ? 12 : parseInt(hour) + 12;
+                                    return `${hour24}:${min || '00'}`;
+                                }
+                            }
+                            return timeStr;
+                        };
+
+                        const startTime24 = convertToTime(currentStartTime);
+                        const endTime24 = convertToTime(currentEndTime);
+
+                        // Parse date to ensure correct format
+                        const dateForAPI = field === 'date' ? newValue : currentDate;
+
+                        // Check for clash (exclude current slot)
+                        const clashResult = await checkSlotClash(dateForAPI, startTime24, endTime24, currentLocation, slotId);
+                        
+                        if (clashResult.hasClash) {
+                            cell.removeClass('editing').text(currentValue);
+                            showNotification(`Slot clash detected: ${clashResult.message}`, 'error');
+                            setTimeout(() => {
+                                isSaving = false;
+                            }, 500);
+                            return;
+                        }
+                    } catch (clashError) {
+                        console.error('Error checking for clash:', clashError);
+                        cell.removeClass('editing').text(currentValue);
+                        showNotification('Error checking for slot clashes. Please try again.', 'error');
+                        setTimeout(() => {
+                            isSaving = false;
+                        }, 500);
+                        return;
+                    }
+                }
+                
+                // Send update to server
+                const updateData = {};
+                updateData[field] = newValue;
+                
+                console.log('Sending update:', {
+                    slotId: slotId,
+                    field: field,
+                    newValue: newValue,
+                    updateData: updateData
+                });
+                
+                cell.html('<i class="fas fa-spinner fa-spin"></i>');
+                
+                $.ajax({
+                    url: `/user/api/slots/${slotId}`,
+                    method: 'PUT',
+                    contentType: 'application/json',
+                    dataType: 'json',
+                    data: JSON.stringify(updateData)
+                })
+                .done(function(response) {
+                    console.log('Update successful:', response);
+                    console.log('Response type:', typeof response);
+                    console.log('Response.success:', response.success);
+                    console.log('Response.success type:', typeof response.success);
+                    
+                    if (response.success) {
+                        // Clean up Select2 if it was a subject field
+                        if (field === 'subject' && input.hasClass('select2-hidden-accessible')) {
+                            input.select2('destroy');
+                        }
+                        
+                        // Update the display value
+                        let displayValue = newValue;
+                        if (field === 'startTime' || field === 'endTime') {
+                            // Convert back to AM/PM format for display
+                            displayValue = formatTimeAMPM(newValue);
+                            cell.data('original-time', newValue); // Update the original time data
+                        }
+                        cell.removeClass('editing').text(displayValue);
+                        showNotification('Slot updated successfully!', 'success');
+                        isSaving = false;
+                    } else {
+                        // Clean up Select2 if it was a subject field
+                        if (field === 'subject' && input.hasClass('select2-hidden-accessible')) {
+                            input.select2('destroy');
+                        }
+                        
+                        console.log('Success condition failed - showing error');
+                        cell.removeClass('editing').text(currentValue);
+                        showNotification(response.error || 'Error updating slot', 'error');
+                        isSaving = false;
+                    }
+                })
+                .fail(function(xhr, status, error) {
+                    console.error('Update failed:', {
+                        status: xhr.status,
+                        statusText: xhr.statusText,
+                        responseText: xhr.responseText,
+                        error: error
+                    });
+                    
+                    // Clean up Select2 if it was a subject field
+                    if (field === 'subject' && input.hasClass('select2-hidden-accessible')) {
+                        input.select2('destroy');
+                    }
+                    
+                    cell.removeClass('editing').text(currentValue);
+                    showNotification('Error updating slot', 'error');
+                    isSaving = false;
+                });
+            }
+            
+            // Set up event handlers
+            if (field === 'subject') {
+                // For Select2, we need to handle events more carefully to avoid multiple triggers
+                let hasTriggeredSave = false;
+                
+                const triggerSave = () => {
+                    if (hasTriggeredSave) return;
+                    hasTriggeredSave = true;
+                    setTimeout(() => {
+                        // Clean up any lingering dropdown elements that might block scroll
+                        $('.select2-dropdown').remove();
+                        if (input.hasClass('select2-hidden-accessible')) {
+                            input.select2('close');
+                        }
+                        saveCell();
+                        // Reset the flag after some time to allow future edits
+                        setTimeout(() => {
+                            hasTriggeredSave = false;
+                        }, 1000);
+                    }, 100);
+                };
+                
+                // Only use select2:select and select2:clear, avoid select2:close
+                input.on('select2:select', triggerSave);
+                input.on('select2:clear', triggerSave);
+                
+                // Handle close separately for cleanup only, not saving
+                input.on('select2:close', function() {
+                    setTimeout(() => {
+                        $('.select2-dropdown').remove();
+                        // Only save if no other event has triggered save yet
+                        if (!hasTriggeredSave) {
+                            triggerSave();
+                        }
+                    }, 150);
+                });
+            } else {
+                // For regular inputs, use blur and keypress
+                input.on('blur', saveCell);
+                input.on('keypress', function(e) {
+                    if (e.which === 13) { // Enter key
+                        saveCell();
+                    }
+                });
+            }
+            
+            // Handle escape key to cancel for all inputs
+            if (field === 'subject') {
+                // For Select2, handle escape differently
+                input.on('keydown', function(e) {
+                    if (e.which === 27) { // Escape key
+                        e.preventDefault();
+                        e.stopPropagation();
+                        
+                        if (input.hasClass('select2-hidden-accessible')) {
+                            input.select2('close');
+                            input.select2('destroy');
+                        }
+                        
+                        // Clean up any lingering dropdown elements
+                        $('.select2-dropdown').remove();
+                        
+                        cell.removeClass('editing').text(currentValue);
+                    }
+                });
+            } else {
+                input.on('keydown', function(e) {
+                    if (e.which === 27) { // Escape key
+                        cell.removeClass('editing').text(currentValue);
+                    }
+                });
+            }
+        });
+
+        // Delete slot
+        $(document).on('click', '.delete-slot', function() {
+            const slotId = $(this).data('slot-id');
+            const row = $(this).closest('tr');
+            
+            if (confirm('Are you sure you want to delete this slot?')) {
+                $.ajax({
+                    url: `/user/api/slots/${slotId}`,
+                    method: 'DELETE'
+                })
+                    .done(function(response) {
+                        if (response.success) {
+                            row.fadeOut(function() {
+                                $(this).remove();
+                            });
+                            showNotification('Slot deleted successfully!', 'success');
+                        } else {
+                            showNotification(response.error || 'Error deleting slot', 'error');
+                        }
+                    })
+                    .fail(function() {
+                        showNotification('Error deleting slot', 'error');
+                    });
+            }
+        });
+
+        // Apply filters
+        $('#subjectFilter, #typeFilter').on('change', function() {
+            applyFilters();
+        });
+
+        function applyFilters() {
+            const subjectFilter = $('#subjectFilter').val().toLowerCase();
+            const typeFilter = $('#typeFilter').val();
+            
+            $('#timetableData tbody tr').each(function() {
+                const subject = $(this).find('[data-field="subject"]').text().toLowerCase();
+                const type = $(this).find('[data-field="type"]').text();
+                
+                let show = true;
+                
+                if (subjectFilter && !subject.includes(subjectFilter)) {
+                    show = false;
+                }
+                
+                if (typeFilter && type !== typeFilter) {
+                    show = false;
+                }
+                
+                $(this).toggle(show);
+            });
+        }
+
+        // Print functionality
+        $('#printBtn').on('click', function() {
+            window.print();
+        });
+
+        // Real-time time validation for slot forms
+        $(document).on('change', '.slot-start-time, .slot-end-time, #slot-start-time, #slot-end-time', function() {
+            const container = $(this).closest('.slot-template, .modal-body');
+            const startTimeInput = container.find('.slot-start-time, #slot-start-time');
+            const endTimeInput = container.find('.slot-end-time, #slot-end-time');
+            
+            const startTime = startTimeInput.val();
+            const endTime = endTimeInput.val();
+            
+            if (startTime && endTime && startTime >= endTime) {
+                endTimeInput.addClass('is-invalid');
+                // Add or update error message
+                let errorMsg = endTimeInput.next('.invalid-feedback');
+                if (errorMsg.length === 0) {
+                    errorMsg = $('<div class="invalid-feedback">End time must be after start time</div>');
+                    endTimeInput.after(errorMsg);
+                } else {
+                    errorMsg.text('End time must be after start time');
+                }
+            } else {
+                endTimeInput.removeClass('is-invalid');
+                endTimeInput.next('.invalid-feedback').remove();
+            }
+        });
+
+        // Real-time clash validation for add slot form
+        $(document).on('change', '#slot-date, #slot-start-time, #slot-end-time, #slot-location', async function() {
+            const date = $('#slot-date').val();
+            const startTime = $('#slot-start-time').val();
+            const endTime = $('#slot-end-time').val();
+            const location = $('#slot-location').val();
+            
+            // Clear previous clash warnings
+            $('.clash-warning').remove();
+            
+            // Only proceed if all required fields have values
+            if (!date || !startTime || !endTime || !location) {
+                return; // Not all fields filled, skip validation
+            }
+            
+            try {
+                // Validate time range first on client side
+                const timeValidation = validateTimeRange(startTime, endTime);
+                if (!timeValidation.valid) {
+                    const warningDiv = $(`
+                        <div class="alert alert-danger clash-warning mt-2">
+                            <i class="fas fa-exclamation-circle mr-1"></i>
+                            <strong>Time Validation Error:</strong> ${timeValidation.error}
+                        </div>
+                    `);
+                    $('#addSlotForm').append(warningDiv);
+                    return; // Don't check for clashes if time range is invalid
+                }
+                
+                const clashResult = await checkSlotClash(date, startTime, endTime, location);
+                
+                if (clashResult.hasClash) {
+                    const warningDiv = $(`
+                        <div class="alert alert-warning clash-warning mt-2">
+                            <i class="fas fa-exclamation-triangle mr-1"></i>
+                            <strong>Clash Warning:</strong> ${clashResult.message}
+                        </div>
+                    `);
+                    $('#addSlotForm').append(warningDiv);
+                }
+            } catch (error) {
+                console.error('Error checking for clash in real-time:', error);
+                // Show specific error message if it's a validation error
+                if (error.message && (error.message.includes('time') || error.message.includes('range'))) {
+                    const errorDiv = $(`
+                        <div class="alert alert-danger clash-warning mt-2">
+                            <i class="fas fa-exclamation-circle mr-1"></i>
+                            <strong>Validation Error:</strong> ${error.message}
+                        </div>
+                    `);
+                    $('#addSlotForm').append(errorDiv);
+                }
+            }
+        });
+
+        // Real-time clash validation for cancel class form
+        $(document).on('change', '#new-date, #new-start-time, #new-end-time, #new-location', async function() {
+            const date = $('#new-date').val();
+            const startTime = $('#new-start-time').val();
+            const endTime = $('#new-end-time').val();
+            const location = $('#new-location').val();
+            
+            // Clear previous clash warnings
+            $('.clash-warning').remove();
+            
+            if (date && startTime && endTime && location) {
+                try {
+                    // Validate time range first
+                    const timeValidation = validateTimeRange(startTime, endTime);
+                    if (!timeValidation.valid) {
+                        return; // Don't check for clashes if time range is invalid
+                    }
+                    
+                    const clashResult = await checkSlotClash(date, startTime, endTime, location);
+                    
+                    if (clashResult.hasClash) {
+                        const warningDiv = $(`
+                            <div class="alert alert-warning clash-warning mt-2">
+                                <i class="fas fa-exclamation-triangle mr-1"></i>
+                                <strong>Clash Warning:</strong> ${clashResult.message}
+                            </div>
+                        `);
+                        $('#cancelClassForm').append(warningDiv);
+                    }
+                } catch (error) {
+                    console.error('Error checking for clash in real-time:', error);
+                }
+            }
+        });
+
+        // Helper function to show notifications
+        function showNotification(message, type = 'info') {
+            const alertType = type === 'error' ? 'danger' : type;
+            const notificationEl = $(`
+                <div class="alert alert-${alertType} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            `);
+            
+            // Insert notification at the top of the content area
+            $('.container-fluid.mt--6').prepend(notificationEl);
+            
+            // Auto dismiss after 5 seconds
+            setTimeout(() => {
+                notificationEl.alert('close');
+            }, 5000);
+        }
+
+        // Course data cache
+        let coursesCache = null;
+
+        // Function to load courses from API
+        async function loadCourses() {
+            if (coursesCache) {
+                return coursesCache;
+            }
+
+            try {
+                const response = await $.get('/user/api/courses');
+                if (response.success) {
+                    coursesCache = response.courses;
+                    return coursesCache;
+                } else {
+                    console.error('Failed to load courses:', response.message);
+                    return [];
+                }
+            } catch (error) {
+                console.error('Error loading courses:', error);
+                return [];
+            }
+        }
+
+        // Function to populate course options in a select element
+        function populateCourseOptions($select, courses) {
+            // Clear existing options except the first one (placeholder)
+            $select.find('option:not(:first)').remove();
+            
+            // Add course options - only showing course name
+            courses.forEach(course => {
+                $select.append(new Option(course.courseName, course.courseName));
+            });
+        }
+
+        // Function to initialize Select2 for subject dropdowns
+        function initializeSubjectDropdown($element, modal = null) {
+            if (!$element.length) return;
+
+            const dropdownParent = modal || $element.closest('.modal');
+            const isSmall = $element.hasClass('form-control-sm');
+            
+            // Destroy existing Select2 instance if it exists
+            if ($element.hasClass('select2-hidden-accessible')) {
+                $element.select2('destroy');
+            }
+
+            $element.select2({
+                placeholder: isSmall ? "Course" : "Select Course",
+                allowClear: true,
+                width: '100%',
+                dropdownParent: dropdownParent.length ? dropdownParent : $('body'),
+                theme: 'default',
+                dropdownPosition: 'below',
+                escapeMarkup: function (markup) {
+                    return markup;
+                },
+                templateResult: function(data) {
+                    return data.text;
+                },
+                templateSelection: function(data) {
+                    return data.text || data.id;
+                }
+            });
+
+            // Handle focus events for styling
+            $element.on('select2:open', function() {
+                const $container = $element.closest('.input-group, .form-group');
+                $container.addClass('focus');
+                
+                // Ensure dropdown is positioned correctly relative to the modal
+                setTimeout(() => {
+                    const $dropdown = $('.select2-dropdown');
+                    if ($dropdown.length && dropdownParent.length) {
+                        $dropdown.css('z-index', parseInt(dropdownParent.css('z-index')) + 10);
+                    }
+                }, 10);
+            });
+
+            $element.on('select2:close', function() {
+                const $container = $element.closest('.input-group, .form-group');
+                $container.removeClass('focus');
+            });
+
+            // Prevent clicks on Select2 dropdown from bubbling up to modal
+            $element.on('select2:open', function() {
+                $('.select2-dropdown').on('click', function(e) {
+                    e.stopPropagation();
+                });
+            });
+        }
+
+        // Initialize Select2 when Add Slot modal is shown
+        $('#addSlotModal').on('shown.bs.modal', async function () {
+            const $modal = $(this);
+            const $subjectSelect = $modal.find('#slot-subject');
+            
+            // Load courses and populate dropdown
+            const courses = await loadCourses();
+            populateCourseOptions($subjectSelect, courses);
+            
+            // Initialize Select2
+            initializeSubjectDropdown($subjectSelect, $modal);
+            
+            // Ensure consistent styling after initialization
+            setTimeout(() => {
+                const $container = $subjectSelect.next('.select2-container');
+                $container.find('.select2-selection--single').css({
+                    'height': '46px',
+                    'border': '1px solid #cad1d7',
+                    'border-radius': '0.375rem'
+                });
+                $container.find('.select2-selection__rendered').css({
+                    'color': '#8898aa',
+                    'line-height': '46px',
+                    'font-size': '0.875rem'
+                });
+            }, 50);
+        });
+
+        // Initialize Select2 when Setup Week modal is shown
+        $('#setupWeekModal').on('shown.bs.modal', async function () {
+            const courses = await loadCourses();
+            
+            // Initialize any existing subject dropdowns in the modal
+            $(this).find('.searchable-dropdown-recurring').each(function() {
+                const $select = $(this);
+                populateCourseOptions($select, courses);
+                initializeSubjectDropdown($select, $('#setupWeekModal'));
+                
+                // Ensure consistent styling for small selects
+                setTimeout(() => {
+                    const $container = $select.next('.select2-container');
+                    $container.find('.select2-selection--single').css({
+                        'height': '45px',
+                        'min-height': '45px',
+                        'border': '1px solid #cad1d7',
+                        'border-radius': '0.25rem'
+                    });
+                    $container.find('.select2-selection__rendered').css({
+                        'color': '#8898aa',
+                        'line-height': '43px',
+                        'font-size': '0.875rem'
+                    });
+                }, 50);
+            });
+        });
+
+        // Special handling for recurring slot dropdowns to fix positioning
+        $(document).on('select2:open', '.searchable-dropdown-recurring', function() {
+            const $modal = $('#setupWeekModal');
+            const modalZIndex = parseInt($modal.css('z-index')) || 1050;
+            
+            setTimeout(() => {
+                $('.select2-dropdown').css({
+                    'z-index': modalZIndex + 10,
+                    'position': 'fixed'
+                });
+            }, 1);
+        });
+
+        // Clean up Select2 when modals are hidden
+        $('.modal').on('hidden.bs.modal', function () {
+            $(this).find('.select2-hidden-accessible').each(function() {
+                $(this).select2('destroy');
+            });
+        });
+    });
+</script>
+
+<!-- Add Select2 for searchable dropdown -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<style>
+/* Custom styling for Select2 dropdowns */
+/* General Select2 styling */
+.select2-container--default .select2-selection--single {
+    height: 46px !important;
+    border: 1px solid #cad1d7;
+    border-radius: 0.375rem;
+    background-color: #fff;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 46px !important;
+    padding-left: 12px;
+    color: #8898aa !important;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+/* Keep placeholder and selected text the same gray color */
+.select2-container--default .select2-selection--single .select2-selection__rendered[title="Select Course"],
+.select2-container--default .select2-selection--single .select2-selection__rendered[title="Course"],
+.select2-container--default .select2-selection--single .select2-selection__rendered[title=""] {
+    color: #8898aa !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 44px !important;
+    right: 10px;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow b {
+    border-color: #8898aa transparent transparent transparent;
+    border-style: solid;
+    border-width: 5px 4px 0 4px;
+    height: 0;
+    left: 50%;
+    margin-left: -4px;
+    margin-top: -2px;
+    position: absolute;
+    top: 50%;
+    width: 0;
+}
+
+/* Focus state styling */
+.form-group.focus .select2-selection,
+.select2-container--open .select2-selection--single {
+    border-color: #5e72e4 !important;
+    box-shadow: 0 3px 9px rgba(50, 50, 93, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Hover state */
+.select2-container--default .select2-selection--single:hover {
+    border-color: #adb5bd;
+}
+
+/* Smaller Select2 for recurring slots */
+.form-control-sm + .select2-container .select2-selection--single,
+.slot-subject.form-control-sm + .select2-container .select2-selection--single {
+    height: 45px !important;
+    min-height: 45px !important;
+}
+
+.form-control-sm + .select2-container .select2-selection--single .select2-selection__rendered,
+.slot-subject.form-control-sm + .select2-container .select2-selection--single .select2-selection__rendered {
+    line-height: 43px !important;
+    font-size: 0.875rem;
+    color: #8898aa !important;
+    padding-left: 8px;
+}
+
+.form-control-sm + .select2-container .select2-selection--single .select2-selection__arrow,
+.slot-subject.form-control-sm + .select2-container .select2-selection--single .select2-selection__arrow {
+    height: 43px !important;
+    right: 6px;
+}
+
+/* Make sure recurring slot select2 matches other small form controls height */
+.searchable-dropdown-recurring + .select2-container .select2-selection--single {
+    height: 45px !important;
+    min-height: 45px !important;
+    border: 1px solid #cad1d7;
+    border-radius: 0.25rem;
+}
+
+.searchable-dropdown-recurring + .select2-container .select2-selection--single .select2-selection__rendered {
+    line-height: 43px !important;
+    font-size: 0.875rem;
+    color: #8898aa !important;
+    padding-left: 8px;
+    padding-right: 20px;
+}
+
+/* Ensure consistent styling with Bootstrap form controls */
+.select2-container {
+    width: 100% !important;
+}
+
+.select2-container .select2-selection--single {
+    display: block;
+    width: 100%;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #525f7f;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #cad1d7;
+    border-radius: 0.375rem;
+    transition: all 0.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+/* Fix dropdown positioning in modals */
+.select2-dropdown {
+    z-index: 9999 !important;
+    border: 1px solid #e3ebf0;
+    border-radius: 0.375rem;
+}
+
+.modal .select2-dropdown {
+    z-index: 9999 !important;
+}
+
+/* Ensure dropdown appears below the select element */
+.select2-container--open .select2-dropdown--below {
+    border-top: none;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+/* Dropdown options styling */
+.select2-results__option {
+    padding: 6px 12px;
+    color: #525f7f;
+    font-size: 0.875rem;
+}
+
+.select2-results__option--highlighted {
+    background-color: #5e72e4;
+    color: white;
+}
+
+.select2-results__option[aria-selected="true"] {
+    background-color: #f8f9fe;
+    color: #5e72e4;
+}
+
+/* Styling for editable subject dropdown in table cells */
+.editable-cell.editing .select2-container {
+    width: 100% !important;
+}
+
+.editable-cell.editing .select2-container .select2-selection--single {
+    height: 31px !important;
+    min-height: 31px !important;
+    border: 1px solid #cad1d7 !important;
+    border-radius: 0.25rem !important;
+}
+
+.editable-cell.editing .select2-container .select2-selection--single .select2-selection__rendered {
+    line-height: 29px !important;
+    font-size: 0.875rem !important;
+    color: #8898aa !important;
+    padding-left: 8px !important;
+}
+
+.editable-cell.editing .select2-container .select2-selection--single .select2-selection__arrow {
+    height: 29px !important;
+    right: 6px !important;
+}
+</style>
+
+<!-- Delete functionality fixed -->

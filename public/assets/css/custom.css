@@ -1,0 +1,18 @@
+/* Custom styles to override modal backdrop */
+.modal-backdrop {
+  display: none !important; /* Hide modal backdrop completely */
+  opacity: 0 !important;
+  z-index: -1 !important;
+  background: none !important;
+}
+
+/* Ensure modals still function properly without backdrop */
+.modal {
+  background-color: transparent;
+  z-index: 1050 !important;
+}
+
+/* Add a subtle box shadow to make modals stand out without backdrop */
+.modal-content {
+  box-shadow: 0 5px 20px rgba(0,0,0,0.2) !important;
+} 

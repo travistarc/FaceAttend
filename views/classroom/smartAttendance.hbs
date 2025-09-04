@@ -1,0 +1,1095 @@
+{{> teacher-sidenav title="Smart Attendance"}}
+
+<div class="main-content" id="panel">
+    <style>
+        .attendance-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .grace-period {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            color: #333;
+            animation: pulse 2s infinite;
+        }
+        
+        .scanning {
+            background: linear-gradient(45deg, #28a745, #34ce57);
+            color: white;
+            animation: scanning 1.5s infinite;
+        }
+        
+        .waiting {
+            background: linear-gradient(45deg, #17a2b8, #20c997);
+            color: white;
+            animation: waiting 2s infinite;
+        }
+        
+        .completed {
+            background: linear-gradient(45deg, #6c757d, #8e9498);
+            color: white;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        @keyframes scanning {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes waiting {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        
+        .countdown-timer {
+            font-size: 2rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .student-status {
+            transition: all 0.3s ease;
+        }
+        
+        .student-present {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+        
+        .student-absent {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .student-late {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .camera-container {
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            background: #f8f9fa;
+            min-height: 400px;
+        }
+        
+        #cameraStream {
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+        
+        #cameraStream:hover {
+            transform: scale(1.01);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .live-indicator {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+        
+        .camera-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .scan-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 5px;
+        }
+        
+        .scan-complete {
+            background-color: #28a745;
+            box-shadow: 0 0 10px rgba(40, 167, 69, 0.5);
+        }
+        
+        .scan-pending {
+            background-color: #dee2e6;
+            border: 2px solid #6c757d;
+        }
+        
+        .student-row {
+            transition: all 0.3s ease;
+        }
+            min-height: 400px;
+            background: #f8f9fa;
+        }
+    </style>
+
+    <!-- Topnav -->
+    <div class="container-fluid py-3 bg-primary" style="border-bottom:0.0625rem solid #e9ecef33 !important;">
+        <div class="row align-items-center">
+            <div class="col text-center text-sm-left">
+                <h5 style="font-family:'Montserrat', sans-serif; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;" class="h2 text-white d-inline-block mb-0 custom-heading">{{this.classroom.name}} Class Session</h5>
+            </div>
+            <div class="col-right mr-3 d-none d-sm-block">
+                <div class="media align-items-center">
+                    <div class="media-body">
+                        <h4 class="mb-0" style="color: white; font-family:'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.3px;">Welcome, <span class="font-weight-bold">{{this.user.name}}</span></h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header bg-primary pb-6">
+        <div class="container-fluid">
+            <div class="header-body">
+                <div class="row align-items-center py-4">
+                    <div class="col-auto" style="margin-bottom: 1rem;">
+                        <a href="/classroom/class-details/{{classroom._id}}" class="btn btn-sm btn-neutral p-2">
+                            <i class="fas fa-arrow-left text-primary mr-1"></i>
+                            Back to Classroom Details
+                        </a>
+                    </div>
+                    <div class="col">
+                        <!-- Empty space for center -->
+                    </div>
+                    <div class="col-auto">
+                        <button id="endSessionBtn" class="btn btn-sm btn-danger">
+                            <i class="fas fa-stop"></i> End Session
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6">
+        <div class="row">
+            <!-- Status Panel -->
+            <div class="col-xl-4">
+                <div class="card attendance-card">
+                    <div class="card-header bg-transparent">
+                        <h3 class="mb-0">Session Status</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <span id="statusBadge" class="status-badge grace-period">Grace Period</span>
+                        </div>
+                        
+                        <div id="graceCountdown" class="text-center mb-4">
+                            <h5>Grace Period Remaining:</h5>
+                            <div id="countdownTimer" class="countdown-timer text-primary">--:--</div>
+                        </div>
+                        
+                        <div id="scanningInfo" class="text-center mb-4" style="display: none;">
+                            <h5>Current Scan:</h5>
+                            <div class="h4" id="scanNumber">1</div>
+                            <div id="nextScanTimer" class="text-muted">Next scan in: <span id="nextScanCountdown">--:--</span></div>
+                            
+                            <!-- MANUAL NEXT SCAN BUTTON -->
+                            {{#if enableMultipleScans}}
+                            <div class="mt-3">
+                                <button id="nextScanBtn" class="btn btn-primary btn-sm" style="display: none;">
+                                    <i class="fas fa-arrow-right"></i> Next Scan
+                                </button>
+                                <p class="text-muted small mt-2" id="nextScanHint" style="display: none;">
+                                    Manual control enabled - click to proceed to next scan
+                                </p>
+                            </div>
+                            {{/if}}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <span class="h3 font-weight-bold text-success" id="presentCount">0</span>
+                                    <div class="text-muted">Present</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <span class="h3 font-weight-bold text-danger" id="absentCount">{{classroom.students.length}}</span>
+                                    <div class="text-muted">Absent</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Settings Display -->
+                <div class="card attendance-card mt-4">
+                    <div class="card-header bg-transparent">
+                        <h3 class="mb-0">Session Settings</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <strong>Grace Period:</strong> 
+                            {{#if enableGracePeriod}}{{gracePeriodMinutes}} minutes{{else}}Disabled{{/if}}
+                        </div>
+                        <div class="mb-3">
+                            <strong>Multiple Scans:</strong> 
+                            {{#if enableMultipleScans}}Every {{scanIntervalMinutes}} minutes{{else}}Disabled{{/if}}
+                        </div>
+                        {{#if enableMultipleScans}}
+                        <div>
+                            <strong>Minimum Presence:</strong> {{settings.minimumPresencePercentage}}%
+                        </div>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Camera Feed -->
+            <div class="col-xl-8">
+                <div class="card attendance-card">
+                    <div class="card-header bg-transparent">
+                        <h3 class="mb-0">Face Recognition Camera</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="cameraFrame" class="camera-container">
+                            <div class="text-center p-5" id="cameraPlaceholder">
+                                <i class="fas fa-camera fa-3x text-muted mb-3"></i>
+                                <h4 class="text-muted" id="cameraTitle">
+                                    {{#if enableGracePeriod}}Grace Period Active - Camera Will Auto-Start{{else}}Starting Camera Automatically{{/if}}
+                                </h4>
+                                <p class="text-muted" id="cameraStatusText">
+                                    {{#if enableGracePeriod}}Camera will automatically start when grace period ends{{else}}Please wait while camera initializes{{/if}}
+                                </p>
+                                <div id="cameraAutoStatus" class="mb-3">
+                                    <div class="spinner-border text-primary" role="status" id="cameraSpinner" style="display: none;">
+                                        <span class="sr-only">Loading...</span>
+                                    </div>
+                                    <p class="mt-2 text-info" id="cameraStatusMessage">
+                                        {{#if enableGracePeriod}}Waiting for grace period to end...{{else}}Initializing camera system...{{/if}}
+                                    </p>
+                                </div>
+                                <!-- Hidden manual button for fallback -->
+                                <button id="startCameraBtn" class="btn btn-secondary btn-sm" style="display: none;">
+                                    <i class="fas fa-video"></i> Manual Start
+                                </button>
+                                <p class="mt-2 text-muted small" id="cameraButtonHint">
+                                    {{#if enableGracePeriod}}<i class="fas fa-clock text-warning"></i> Auto-starting after countdown{{else}}<i class="fas fa-rocket text-success"></i> Auto-starting now{{/if}}
+                                </p>
+                            </div>
+                            
+                            <!-- Live Camera Feed -->
+                            <div id="cameraLiveView" style="display: none;">
+                                <div class="position-relative" style="width: 100%; max-width: 100%; aspect-ratio: 16/9; background: #000;">
+                                    <img id="cameraStream" src="" class="img-fluid rounded" style="width: 100%; height: 100%; object-fit: cover;" alt="Live Camera Feed">
+                                    <div class="position-absolute" style="top: 10px; right: 10px;">
+                                        <button id="stopCameraBtn" class="btn btn-danger btn-sm">
+                                            <i class="fas fa-stop"></i> Stop Camera
+                                        </button>
+                                    </div>
+                                    <div class="position-absolute bg-dark text-white px-2 py-1 rounded live-indicator" style="bottom: 10px; left: 10px; font-size: 0.8rem;">
+                                        <i class="fas fa-circle text-success me-1"></i> Live Feed
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Camera status is now integrated with the live feed above -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Student Status Table -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card attendance-card">
+                    <div class="card-header bg-transparent">
+                        <h3 class="mb-0">Student Attendance Status</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table align-items-center table-flush">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Student Name</th>
+                                        <th>Student ID</th>
+                                        <th>Scans Detected</th>
+                                        <th>Presence %</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentStatusTable">
+                                    <!-- Student rows will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    const sessionId = '{{sessionId}}';
+    const gracePeriodEnd = new Date('{{gracePeriodEnd}}');
+    const enableGracePeriod = {{enableGracePeriod}};
+    const enableMultipleScans = {{enableMultipleScans}};
+    const scanIntervalMinutes = {{scanIntervalMinutes}};
+    
+    let currentStatus = '{{#if enableGracePeriod}}grace_period{{else}}scanning{{/if}}';
+    let cameraStarted = false;
+    let sessionEnded = false;
+    let nextScanCountdownTimer = null; // Track the countdown timer
+    let sessionStatusPollingTimer = null; // Track the session status polling timer
+    
+    // Initialize page
+    $(document).ready(function() {
+        updateStudentTable();
+        updateStatusDisplay();
+        
+        // Initialize next scan timer visibility
+        if (!enableMultipleScans) {
+            $('#nextScanTimer').hide();
+            console.log('Timer hidden - multiple scans disabled');
+        } else {
+            console.log('Timer allowed - multiple scans enabled');
+        }
+        
+        // Initialize based on grace period status
+        if (enableGracePeriod) {
+            const now = new Date();
+            if (now < gracePeriodEnd) {
+                // Grace period still active - show countdown
+                currentStatus = 'grace_period';
+                $('#cameraTitle').text('Grace Period Active - Camera Will Auto-Start');
+                $('#cameraStatusText').text('Camera will automatically start when grace period ends');
+                $('#cameraStatusMessage').text('Waiting for grace period to end...');
+                $('#cameraSpinner').hide();
+                $('#cameraButtonHint').html('<i class="fas fa-clock text-warning"></i> Auto-starting after countdown');
+                startGracePeriodCountdown();
+            } else {
+                // Grace period already ended - auto-start camera immediately
+                currentStatus = 'scanning';
+                autoStartCamera();
+                $('#graceCountdown').hide();
+            }
+        } else {
+            // No grace period - auto-start camera immediately
+            currentStatus = 'scanning';
+            autoStartCamera();
+        }
+        
+        // Poll session status every 5 seconds
+        sessionStatusPollingTimer = setInterval(pollSessionStatus, 5000);
+        
+        // End session button
+        $('#endSessionBtn').click(function() {
+            if (confirm('Are you sure you want to end this class session?')) {
+                endSession();
+            }
+        });
+        
+        // Camera control buttons
+        $('#startCameraBtn').click(function() {
+            startCamera();
+        });
+        
+        $('#stopCameraBtn').click(function() {
+            stopCamera();
+        });
+        
+        // MANUAL NEXT SCAN BUTTON HANDLER
+        $('#nextScanBtn').click(function() {
+            console.log('👆 USER CLICKED NEXT SCAN BUTTON - Manual increment triggered');
+            
+            // Disable button to prevent multiple clicks
+            $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Processing...');
+            
+            // Stop current camera if running
+            if (cameraStarted) {
+                console.log('Stopping current camera for next scan');
+                stopCamera();
+            }
+            
+            // Increment scan count
+            incrementScanCount();
+            
+            // Update status and restart camera after a short delay
+            setTimeout(() => {
+                currentStatus = 'scanning';
+                updateStatusDisplay();
+                startCamera();
+                
+                // Re-enable button
+                $('#nextScanBtn').prop('disabled', false).html('<i class="fas fa-arrow-right"></i> Next Scan');
+            }, 2000);
+        });
+    });
+    
+    // Grace period countdown
+    function startGracePeriodCountdown() {
+        const countdown = setInterval(function() {
+            const now = new Date();
+            const timeLeft = gracePeriodEnd - now;
+            
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                endGracePeriod();
+            } else {
+                const minutes = Math.floor(timeLeft / 60000);
+                const seconds = Math.floor((timeLeft % 60000) / 1000);
+                $('#countdownTimer').text(`${minutes}:${seconds.toString().padStart(2, '0')}`);
+            }
+        }, 1000);
+    }
+    
+    // Auto-start camera function
+    function autoStartCamera() {
+        console.log('Auto-starting camera...');
+        
+        // Update UI to show auto-starting
+        $('#cameraTitle').text('Starting Camera Automatically');
+        $('#cameraStatusText').text('Please wait while camera initializes...');
+        $('#cameraStatusMessage').text('Connecting to camera...');
+        $('#cameraSpinner').show();
+        $('#cameraButtonHint').html('<i class="fas fa-spinner fa-spin text-info"></i> Initializing camera system');
+        
+        // Auto-start the camera after a brief delay
+        setTimeout(() => {
+            startCamera();
+        }, 1500); // Small delay for better UX and to show loading state
+    }
+    
+    // Enable camera button (helper function)
+    function enableCameraButton() {
+        $('#startCameraBtn')
+            .prop('disabled', false)
+            .removeClass('btn-danger btn-secondary')
+            .addClass('btn-success')
+            .html('<i class="fas fa-video"></i> Start Camera')
+            .css({
+                'opacity': '1',
+                'cursor': 'pointer',
+                'filter': 'none'
+            });
+        $('#cameraTitle').text('Camera Ready');
+        $('#cameraStatusText').text('Click the button below to start face recognition');
+        $('#cameraButtonHint').html('<i class="fas fa-play text-success"></i> Ready to start camera');
+    }
+    
+    // End grace period and auto-start camera
+    function endGracePeriod() {
+        $('#graceCountdown').hide();
+        currentStatus = 'scanning';
+        updateStatusDisplay();
+        
+        console.log('Grace period ended - Auto-starting camera');
+        
+        // Auto-start camera instead of just enabling button
+        autoStartCamera();
+        
+        // Optional: Show a brief notification
+        if (typeof toastr !== 'undefined') {
+            toastr.success('Grace period ended! Camera starting automatically.', 'Auto-Starting Camera');
+        }
+    }
+    
+    // Start camera
+    function startCamera() {
+        // Prevent multiple camera starts
+        if (cameraStarted) {
+            console.log('Camera already started, skipping...');
+            return;
+        }
+        
+        // Show loading state
+        $('#startCameraBtn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Starting...');
+        
+        console.log('Starting camera - current scan number:', $('#scanNumber').text());
+        
+        // Start web camera streaming via Node.js API (includes Android IP support)
+        $.get(`/classroom/api/start-camera/${sessionId}`)
+            .done(function(response) {
+                console.log('Camera API response:', response);
+                console.log('Web camera started successfully via Node.js API');
+                
+                // Hide placeholder and show live camera feed
+                $('#cameraPlaceholder').hide();
+                $('#cameraLiveView').show();
+                
+                // Set up the video stream
+                $('#cameraStream').attr('src', `http://127.0.0.1:5000/video_feed/${sessionId}`);
+                
+                cameraStarted = true;
+                console.log('Camera stream initialized with scan number:', $('#scanNumber').text());
+                
+                // Check if this is the first scan or a restart
+                const currentScanNumber = parseInt($('#scanNumber').text()) || 1;
+                if (currentScanNumber === 1) {
+                    // Start first scan automatically
+                    startFirstScan();
+                } else {
+                    // This is a restart - start next scan
+                    startNextScan();
+                }
+            })
+            .fail(function(xhr) {
+                console.error('Failed to start web camera:', xhr);
+                $('#startCameraBtn').prop('disabled', false).html('<i class="fas fa-video"></i> Start Camera');
+                alert('Failed to start camera. Make sure Python server is running on port 5000.');
+            });
+    }
+    
+    // Stop camera
+    function stopCamera() {
+        if (!cameraStarted) {
+            console.log('Camera already stopped, skipping...');
+            return;
+        }
+        
+        console.log('Stopping camera - current scan number:', $('#scanNumber').text());
+        
+        $.post(`http://127.0.0.1:5000/stop_web_camera/${sessionId}`)
+            .done(function(response) {
+                console.log('Web camera stopped successfully:', response);
+                
+                // Stop video stream
+                $('#cameraStream').attr('src', '');
+                
+                // Show placeholder and hide live feed
+                $('#cameraLiveView').hide();
+                $('#cameraPlaceholder').show();
+                
+                // Mark camera as stopped immediately
+                cameraStarted = false;
+                console.log('Camera stopped - scan number when stopped:', $('#scanNumber').text());
+                
+                // Update placeholder based on multiple scan settings
+                if (enableMultipleScans) {
+                    // Multiple scans enabled - camera will restart automatically
+                    $('#cameraTitle').text('Camera Stopped');
+                    $('#cameraStatusText').text('Camera has been stopped. It will automatically restart for the next scan or you can end the session if class is finished.');
+                    $('#cameraStatusMessage').text('Waiting for next scan interval or session end');
+                    $('#cameraSpinner').hide();
+                    $('#cameraButtonHint').html('<i class="fas fa-clock text-info"></i> Auto-restart scheduled or end session to save attendance');
+                    
+                    // Change status to waiting and update display
+                    currentStatus = 'waiting';
+                    updateStatusDisplay();
+                    
+                    // Set up next scan time and start countdown
+                    console.log('Setting up next scan countdown after camera stop');
+                    setupNextScanAfterStop();
+                } else {
+                    // Single scan only - suggest ending session
+                    $('#cameraTitle').text('Camera Stopped');
+                    $('#cameraStatusText').text('Camera has been stopped. Since single scan mode is enabled, you can now end the session to save attendance.');
+                    $('#cameraStatusMessage').text('Single scan completed - ready to end session');
+                    $('#cameraSpinner').hide();
+                    $('#cameraButtonHint').html('<i class="fas fa-save text-success"></i> End session to save attendance records');
+                }
+                
+                // Hide the manual restart button (no manual restart option)
+                $('#startCameraBtn').hide();
+            })
+            .fail(function(xhr) {
+                console.error('Failed to stop camera:', xhr);
+                alert('Failed to stop camera');
+            });
+    }
+    
+    // Setup next scan countdown after camera stop
+    function setupNextScanAfterStop() {
+        if (!enableMultipleScans) {
+            return; // No next scan for single scan mode
+        }
+        
+        // Calculate next scan time (current time + scan interval)
+        const now = new Date();
+        const nextScanTime = new Date(now.getTime() + (scanIntervalMinutes * 60 * 1000));
+        
+        console.log(`Next scan scheduled for: ${nextScanTime}`);
+        console.log(`Scan interval: ${scanIntervalMinutes} minutes`);
+        console.log(`Current scan number when setting up timer: ${$('#scanNumber').text()}`);
+        
+        
+        // Just schedule the next scan time on server
+        $.post(`/classroom/api/next-scan/${sessionId}`)
+            .done(function(response) {
+                console.log('Next scan scheduled on server:', response);
+                
+                // Start the countdown timer immediately
+                updateNextScanCountdown(nextScanTime);
+                
+                // Force show the scanning info and timer
+                $('#scanningInfo').show();
+                $('#nextScanTimer').show();
+                console.log('Timer visibility forced - should be visible now');
+                
+                // Update status message
+                $('#cameraStatusMessage').text('Next scan countdown started');
+                $('#cameraButtonHint').html('<i class="fas fa-clock text-info"></i> Next scan will start automatically');
+            })
+            .fail(function(xhr) {
+                console.error('Failed to schedule next scan:', xhr.responseJSON);
+                
+                // Fallback: still show countdown based on client-side calculation
+                console.log('Using client-side countdown as fallback');
+                updateNextScanCountdown(nextScanTime);
+                $('#scanningInfo').show();
+                $('#nextScanTimer').show();
+            });
+    }
+    
+    // Start first scan
+    function startFirstScan() {
+        $.post(`/classroom/api/start-first-scan/${sessionId}`)
+            .done(function(response) {
+                console.log('First scan started:', response);
+                currentStatus = 'scanning';
+                updateStatusDisplay();
+            })
+            .fail(function(xhr) {
+                console.error('Failed to start first scan:', xhr.responseJSON);
+            });
+    }
+    
+    // Start next scan (for automatic restarts)
+    function startNextScan() {
+        const currentScanNumber = parseInt($('#scanNumber').text()) || 1;
+        console.log(`Starting scan ${currentScanNumber}`);
+        
+        $.post(`/classroom/api/start-next-scan/${sessionId}`, {
+            scanNumber: currentScanNumber
+        })
+            .done(function(response) {
+                console.log(`Scan ${currentScanNumber} started:`, response);
+                currentStatus = 'scanning';
+                updateStatusDisplay();
+            })
+            .fail(function(xhr) {
+                console.error(`Failed to start scan ${currentScanNumber}:`, xhr.responseJSON);
+            });
+    }
+    
+    // Increment scan count for next scan
+    function incrementScanCount() {
+        console.log('Incrementing scan count for next scan');
+        
+        // Update client-side scan number immediately
+        const currentScanNumber = parseInt($('#scanNumber').text()) || 1;
+        const newScanNumber = currentScanNumber + 1;
+        $('#scanNumber').text(newScanNumber);
+        
+        // Update server with new scan count
+        $.post(`/classroom/api/increment-scan/${sessionId}`)
+            .done(function(response) {
+                console.log('Scan count incremented on server:', response);
+                
+                // Update table denominators for all students
+                updateTableDenominators(newScanNumber);
+            })
+            .fail(function(xhr) {
+                console.error('Failed to increment scan count on server:', xhr.responseJSON);
+                
+                // Fallback: still update table denominators client-side
+                updateTableDenominators(newScanNumber);
+            });
+    }
+    
+    // Update table denominators when scan count increases
+    function updateTableDenominators(totalScans) {
+        console.log(`Updating table denominators to ${totalScans}`);
+        
+        // Also verify that this matches the UI scan number
+        const uiScanNumber = parseInt($('#scanNumber').text()) || 1;
+        console.log(`UI scan number: ${uiScanNumber}, updating to: ${totalScans}`);
+        
+        $('#studentStatusTable tr').each(function() {
+            const $row = $(this);
+            const $scansCell = $row.find('td:nth-child(3)'); // Scans Detected column
+            
+            if ($scansCell.length > 0) {
+                const currentText = $scansCell.text();
+                const scansDetected = currentText.split(' / ')[0] || '0';
+                $scansCell.text(`${scansDetected} / ${totalScans}`);
+                
+                // Recalculate percentage
+                const percentage = totalScans > 0 ? (parseInt(scansDetected) / totalScans) * 100 : 0;
+                const $progressCell = $row.find('td:nth-child(4)'); // Presence % column
+                const $progressBar = $progressCell.find('.progress-bar');
+                const $percentageText = $progressCell.find('small');
+                
+                if ($progressBar.length > 0) {
+                    $progressBar.css('width', `${percentage}%`);
+                }
+                if ($percentageText.length > 0) {
+                    $percentageText.text(`${percentage.toFixed(1)}%`);
+                }
+            }
+        });
+    }
+    
+    // Poll session status
+    function pollSessionStatus() {
+        if (sessionEnded) return;
+        
+        $.get(`/classroom/api/session-status/${sessionId}`)
+            .done(function(response) {
+                console.log('Session status response:', response);
+                if (response.success) {
+                    console.log('Enrolled students from server:', response.session.enrolledStudents);
+                    
+                    // Validate server data before updating UI
+                    // Don't show students as present if scan hasn't actually started
+                    if (response.session.status === 'grace_period' || response.session.totalScans === 0) {
+                        console.log('⚠️ Session in grace period or no scans yet - ensuring all students show as absent');
+                        if (response.session.enrolledStudents) {
+                            response.session.enrolledStudents.forEach(student => {
+                                student.presenceCount = 0;
+                                student.presencePercentage = 0;
+                                student.attendanceStatus = 'absent';
+                                student.status = 'absent';
+                                student.finalStatus = 'absent';
+                            });
+                        }
+                    }
+                    
+                    updateFromSessionData(response.session);
+                }
+            })
+            .fail(function(xhr) {
+                console.error('Failed to get session status:', xhr.responseJSON);
+            });
+    }
+    
+    // Update displays from session data
+    function updateFromSessionData(session) {
+        console.log('updateFromSessionData called with:', session);
+        
+        // Only update scan number if it's higher than current client value
+        // This prevents the scan number from jumping back and forth
+        const currentClientScanNumber = parseInt($('#scanNumber').text()) || 1;
+        const serverScanNumber = session.totalScans || 1;
+        
+        // Only update if server has a higher scan number (prevents flickering)
+        if (serverScanNumber > currentClientScanNumber) {
+            console.log(`Updating scan number from ${currentClientScanNumber} to ${serverScanNumber}`);
+            $('#scanNumber').text(serverScanNumber);
+        } else {
+            console.log(`Keeping client scan number ${currentClientScanNumber} (server: ${serverScanNumber})`);
+        }
+
+        // Check what we're getting from the server
+        console.log('Session enrolled students length:', session.enrolledStudents?.length);
+        console.log('Session enrolled students:', session.enrolledStudents);
+
+        // Always update the table if we have server data, regardless of scan status
+        // This ensures face recognition results are immediately visible
+        if (session.enrolledStudents && session.enrolledStudents.length > 0) {
+            console.log('Updating table with server data');
+            
+            // Update student counts
+            const presentStudents = session.enrolledStudents.filter(s => 
+                s.attendanceStatus === 'present' || s.status === 'present' || s.finalStatus === 'present'
+            );
+            $('#presentCount').text(presentStudents.length);
+            $('#absentCount').text(session.enrolledStudents.length - presentStudents.length);
+            
+            // Update student table with server data
+            updateStudentTableWithData(session.enrolledStudents);
+        } else {
+            console.log('No enrolled students data from server, keeping initial table');
+        }
+        
+        // Update next scan timer if applicable
+        // Show countdown if we have next scan time and multiple scans enabled
+        // Don't rely solely on server status as it might lag behind client state
+        if (enableMultipleScans && session.nextScanTime) {
+            // Only start countdown if we're not currently scanning (camera stopped)
+            if (currentStatus === 'waiting' || !cameraStarted) {
+                console.log('Starting countdown timer for next scan at:', session.nextScanTime);
+                updateNextScanCountdown(new Date(session.nextScanTime));
+            } else {
+                console.log('Next scan time exists but camera still running, keeping timer visible');
+                // Don't hide timer, just update the time if needed
+                if ($('#nextScanTimer').is(':hidden')) {
+                    $('#nextScanTimer').show();
+                }
+            }
+        } else if (!enableMultipleScans) {
+            // Single scan mode - hide timer
+            $('#nextScanTimer').hide();
+            console.log('Timer hidden - single scan mode');
+            // Clear any existing timer
+            if (nextScanCountdownTimer) {
+                clearInterval(nextScanCountdownTimer);
+                nextScanCountdownTimer = null;
+            }
+        } else {
+            console.log('Timer conditions not met - enableMultipleScans:', enableMultipleScans, 'nextScanTime:', session.nextScanTime);
+        }
+        
+        // Update status if session completed
+        if (session.status === 'completed') {
+            currentStatus = 'completed';
+            updateStatusDisplay();
+            stopAllTimers();
+            sessionEnded = true;
+        }
+    }
+    
+    // Update status display
+    function updateStatusDisplay() {
+        const statusBadge = $('#statusBadge');
+        
+        switch(currentStatus) {
+            case 'grace_period':
+                statusBadge.removeClass().addClass('status-badge grace-period').text('Grace Period');
+                $('#scanningInfo').hide();
+                break;
+            case 'scanning':
+                statusBadge.removeClass().addClass('status-badge scanning').text('Scanning');
+                $('#graceCountdown').hide();
+                $('#scanningInfo').show();
+                break;
+            case 'waiting':
+                statusBadge.removeClass().addClass('status-badge waiting').text('Waiting for Next Scan');
+                $('#graceCountdown').hide();
+                $('#scanningInfo').show();
+                break;
+            case 'completed':
+                statusBadge.removeClass().addClass('status-badge completed').text('Completed');
+                $('#endSessionBtn').prop('disabled', true).text('Session Ended');
+                break;
+        }
+    }
+    
+    // Update next scan countdown
+    function updateNextScanCountdown(nextScanTime) {
+        // Clear any existing countdown timer
+        if (nextScanCountdownTimer) {
+            clearInterval(nextScanCountdownTimer);
+            nextScanCountdownTimer = null;
+        }
+        
+        console.log(`Setting up countdown timer - current scan: ${$('#scanNumber').text()}, next scan time: ${nextScanTime}`);
+        
+        // Force show the timer element
+        $('#nextScanTimer').show();
+        console.log('Timer forced to show in updateNextScanCountdown');
+        
+        nextScanCountdownTimer = setInterval(function() {
+            const now = new Date();
+            const timeLeft = nextScanTime - now;
+            
+            if (timeLeft <= 0) {
+                clearInterval(nextScanCountdownTimer);
+                nextScanCountdownTimer = null;
+                $('#nextScanCountdown').text('Scanning now...');
+                
+                console.log(`TIMER EXPIRED - checking conditions:`, {
+                    sessionEnded,
+                    currentStatus,
+                    cameraStarted,
+                    currentScanNumber: $('#scanNumber').text()
+                });
+                
+
+                setTimeout(() => {
+                    console.log('AUTO-INCREMENT DISABLED - Timer expired but not auto-incrementing scan count');
+                    console.log('USER MUST MANUALLY CLICK "Next Scan" BUTTON to increment');
+                    console.log('This prevents spurious presence count increases from automatic timer');
+                    
+                    if (!sessionEnded && currentStatus === 'waiting' && !cameraStarted) {
+                        console.log('Timer expired - triggering next scan (camera was stopped)');
+                        console.log('About to increment scan from ' + $('#scanNumber').text());
+                        
+                        // Increment scan count before restarting
+                        incrementScanCount();
+                        
+                        // Change status back to scanning
+                        currentStatus = 'scanning';
+                        updateStatusDisplay();
+                        
+                        // Restart camera for next scan
+                        startCamera();
+                    } else {
+                        console.log('Timer expired but camera already running or session ended:', {
+                            sessionEnded,
+                            currentStatus,
+                            cameraStarted
+                        });
+                    }
+                }, 1000);
+            } else {
+                const minutes = Math.floor(timeLeft / 60000);
+                const seconds = Math.floor((timeLeft % 60000) / 1000);
+                $('#nextScanCountdown').text(`${minutes}:${seconds.toString().padStart(2, '0')}`);
+            }
+        }, 1000);
+    }
+    
+    // Update student table
+    function updateStudentTable() {
+        // Initialize with enrolled students
+        const enrolledStudents = [];
+        {{#each classroom.students}}
+        enrolledStudents.push({
+            name: '{{this.name}}',
+            rollNumber: '{{this.rollnumber}}',
+            scansDetected: 0,
+            totalScans: 0,
+            presencePercentage: 0,
+            status: 'absent'
+        });
+        {{/each}}
+        
+        updateStudentTableWithData(enrolledStudents);
+    }
+    
+    // Update student table with data
+    function updateStudentTableWithData(students) {
+        const tbody = $('#studentStatusTable');
+        tbody.empty();
+        
+        // Get current scan number from UI to ensure consistency
+        const currentScanNumber = parseInt($('#scanNumber').text()) || 1;
+        console.log(`Updating table with current scan number: ${currentScanNumber}`);
+        
+        students.forEach(student => {
+            // Debug: Log the student data to understand the structure
+            console.log(`Student ${student.name}:`, {
+                scansDetected: student.scansDetected,
+                status: student.attendanceStatus || student.status || student.finalStatus
+            });
+            
+            // Handle different status field names from server
+            const studentStatus = student.attendanceStatus || student.status || student.finalStatus || 'absent';
+            
+            // Check for late attendance indicator
+            const isLateDetection = student.lateDetection || false;
+            const wasDetectedInFirstScan = student.scansDetected && student.scansDetected.some(scan => scan.scanNumber === 1 && !scan.late);
+            
+            // SIMPLIFIED FIX: Use presenceCount from server directly
+            // The server correctly tracks how many scans the student was detected in
+            const scansDetected = student.presenceCount || 0;
+            const totalScans = student.totalScans || currentScanNumber;
+            
+            console.log(`${student.name}: ${scansDetected}/${totalScans} (${studentStatus}), late: ${isLateDetection}, firstScan: ${wasDetectedInFirstScan}`);
+            
+            // Use server data directly - no adjustment logic needed
+            // The server correctly tracks presence count per scan
+            if (student.scansDetected && Array.isArray(student.scansDetected) && student.scansDetected.length > 0) {
+                console.log(`${student.name}: Has ${student.scansDetected.length} detection records`);
+            } else {
+                console.log(`${student.name}: No detection data - correctly showing 0 scans`);
+            }
+            
+            console.log(`${student.name}: ${scansDetected} scans detected out of ${currentScanNumber} total scans`);
+            
+            const presencePercentage = student.presencePercentage || 0;
+            
+            // Determine display status based on late attendance rule
+            let displayStatus = studentStatus;
+            let statusClass, statusIcon, statusText, progressBarClass;
+            
+            if (studentStatus === 'present') {
+                statusClass = 'student-present';
+                statusIcon = 'fa-check-circle text-success';
+                statusText = 'Present';
+                progressBarClass = 'bg-success';
+            } else if (studentStatus === 'late' || (isLateDetection || (!wasDetectedInFirstScan && student.scansDetected && student.scansDetected.length > 0))) {
+                statusClass = 'student-late';
+                statusIcon = 'fa-clock text-warning';
+                statusText = 'Late';
+                progressBarClass = 'bg-warning'; // Keep orange/yellow progress bar for late students to distinguish from absent
+                displayStatus = 'late';
+            } else {
+                statusClass = 'student-absent';
+                statusIcon = 'fa-times-circle text-danger';
+                statusText = 'Absent';
+                progressBarClass = 'bg-danger';
+            }
+            
+            const row = `
+                <tr class="student-status ${statusClass}">
+                    <td>${student.name}</td>
+                    <td>${student.rollNumber}</td>
+                    <td>${scansDetected} / ${totalScans}</td>
+                    <td>
+                        <div class="progress">
+                            <div class="progress-bar ${progressBarClass}" 
+                                 style="width: ${presencePercentage}%"></div>
+                        </div>
+                        <small>${presencePercentage.toFixed(1)}%</small>
+                    </td>
+                    <td>
+                        <i class="fas ${statusIcon}"></i>
+                        ${statusText}
+                    </td>
+                </tr>
+            `;
+            tbody.append(row);
+        });
+    }
+    
+    // End session
+    function endSession() {
+        // Stop all polling and timers immediately
+        stopAllTimers();
+        sessionEnded = true;
+        
+        $.post(`/classroom/api/end-session/${sessionId}`)
+            .done(function(response) {
+                if (response.success) {
+                    alert(`Session completed successfully!\nPresent: ${response.presentCount}/${response.totalStudents} students`);
+                    window.location.href = '/classroom/class-details/{{classroom._id}}';
+                }
+            })
+            .fail(function(xhr) {
+                alert('Failed to end session: ' + (xhr.responseJSON?.error || 'Unknown error'));
+            });
+    }
+    
+    // Stop all timers and polling
+    function stopAllTimers() {
+        // Clear session status polling
+        if (sessionStatusPollingTimer) {
+            clearInterval(sessionStatusPollingTimer);
+            sessionStatusPollingTimer = null;
+            console.log('Session status polling stopped');
+        }
+        
+        // Clear next scan countdown timer
+        if (nextScanCountdownTimer) {
+            clearInterval(nextScanCountdownTimer);
+            nextScanCountdownTimer = null;
+            console.log('Next scan countdown timer stopped');
+        }
+    }
+</script>

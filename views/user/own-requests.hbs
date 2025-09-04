@@ -1,0 +1,241 @@
+{{> header}}
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-8 col-lg-8 col-md-10 px-5">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">My Replacement Requests</h1>
+                        <p class="text-lead text-white">View and manage your class replacement requests</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6">
+        <div class="row">
+            <div class="col">
+                <div class="card">
+                    <!-- Card header -->
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">My Replacement Requests</h3>
+                        <a href="/user/timetable" class="btn btn-sm btn-secondary">
+                            <i class="fas fa-arrow-left mr-1"></i>Back to Timetable
+                        </a>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <div class="px-4 py-3">
+                                <div class="form-group mb-0">
+                                    <div class="input-group input-group-merge">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                        </div>
+                                        <input class="form-control" id="searchInput" placeholder="Search by course, location or date" type="text">
+                                    </div>
+                                </div>
+                            </div>
+                            <table class="table align-items-center table-flush" id="ownRequestsTable">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th scope="col">Course</th>
+                                        <th scope="col">New Date</th>
+                                        <th scope="col">New Time</th>
+                                        <th scope="col">New Location</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Submitted On</th>
+                                        <th scope="col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#if error}}
+                                    <tr>
+                                        <td colspan="7" class="text-center text-danger">
+                                            <i class="fas fa-exclamation-triangle mr-2"></i>{{error}}
+                                        </td>
+                                    </tr>
+                                    {{else}}
+                                    {{#if requests}}
+                                    {{#each requests}}
+                                    <tr data-status="{{this.status}}">
+                                        <td>
+                                            <span class="mb-0 font-weight-bold">{{this.subject}}</span>
+                                            <small class="d-block text-muted">Original: {{this.originalDate}}, {{this.originalTime}}</small>
+                                            <small class="d-block text-muted">Location: {{this.originalLocation}}</small>
+                                        </td>
+                                        <td>{{this.newDate}}</td>
+                                        <td>{{this.newTime}}</td>
+                                        <td>{{this.newLocation}}</td>
+                                        <td>
+                                            <span class="badge {{this.statusBadgeClass}}">{{this.status}}</span>
+                                        </td>
+                                        <td>{{this.submittedDateTime}}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary" onclick="viewOwnRequestDetails('{{this._id}}', '{{this.status}}', '{{this.originalSlotId}}', '{{this.subject}}', '{{this.originalDate}}', '{{this.originalTime}}', '{{this.originalLocation}}', '{{this.newDate}}', '{{this.newTime}}', '{{this.newLocation}}', '{{this.reason}}', '{{this.reviewedBy}}', '{{this.reviewDate}}', '{{this.reviewComments}}')">View</button>
+                                        </td>
+                                    </tr>
+                                    {{/each}}
+                                    {{else}}
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted py-4">
+                                            <i class="fas fa-inbox mr-2"></i>No replacement requests found
+                                        </td>
+                                    </tr>
+                                    {{/if}}
+                                    {{/if}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Own Request Details Modal -->
+<div class="modal fade" id="ownRequestDetailsModal" tabindex="-1" role="dialog" aria-labelledby="ownRequestDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ownRequestDetailsModalLabel">My Replacement Request Details</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="ownRequestDetailsContent">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Function to view own request details
+    function viewOwnRequestDetails(requestId, status, originalSlotId, subject, originalDate, originalTime, originalLocation, newDate, newTime, newLocation, reason, reviewedBy, reviewDate, reviewComments) {
+        const statusBadge = status === 'pending' ? 'warning' : status === 'approved' ? 'success' : 'danger';
+        
+        const detailsContent = `
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="heading-small text-muted mb-4">Original Slot Information</h6>
+                    <div class="pl-lg-4">
+                        <div class="form-group">
+                            <label class="form-control-label">Course</label>
+                            <p>${subject}</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-control-label">Original Date & Time</label>
+                            <p>${originalDate} (${originalTime})</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-control-label">Original Location</label>
+                            <p>${originalLocation}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="heading-small text-muted mb-4">Replacement Information</h6>
+                    <div class="pl-lg-4">
+                        <div class="form-group">
+                            <label class="form-control-label">New Date & Time</label>
+                            <p>${newDate} (${newTime})</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-control-label">New Location</label>
+                            <p>${newLocation}</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-control-label">Status</label>
+                            <p><span class="badge badge-${statusBadge}">${status.toUpperCase()}</span></p>
+                        </div>
+                        ${reviewedBy ? `
+                        <div class="form-group">
+                            <label class="form-control-label">Reviewed By</label>
+                            <p>${reviewedBy}</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-control-label">Review Date & Time</label>
+                            <p>${reviewDate || 'N/A'}</p>
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="row">
+                <div class="col-md-12">
+                    <h6 class="heading-small text-muted mb-4">Reason for Replacement</h6>
+                    <div class="pl-lg-4">
+                        <p>${reason}</p>
+                    </div>
+                </div>
+            </div>
+            ${reviewComments && status === 'rejected' ? `
+            <hr class="my-4">
+            <div class="row">
+                <div class="col-md-12">
+                    <h6 class="heading-small text-muted mb-4">Rejection Reason</h6>
+                    <div class="pl-lg-4">
+                        <div class="alert alert-danger">
+                            <p class="mb-0">${reviewComments}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            ` : ''}
+        `;
+        
+        document.getElementById('ownRequestDetailsContent').innerHTML = detailsContent;
+        document.getElementById('ownRequestDetailsModalLabel').textContent = `My Replacement Request - ${subject}`;
+        
+        $('#ownRequestDetailsModal').modal('show');
+    }
+    
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#ownRequestsTable tbody tr[data-status]');
+        let visibleCount = 0;
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            if (text.includes(searchTerm)) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        
+        // Show/hide no data row
+        const noDataRow = document.getElementById('noDataRow');
+        if (visibleCount === 0 && searchTerm.length > 0) {
+            noDataRow.style.display = '';
+            noDataRow.querySelector('td').textContent = 'No requests found matching your search.';
+        } else {
+            noDataRow.style.display = 'none';
+        }
+    });
+    
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize tooltips
+        $('[data-toggle="tooltip"]').tooltip();
+    });
+</script>

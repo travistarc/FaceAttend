@@ -1,0 +1,321 @@
+{{> header}}
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-8 col-lg-8 col-md-10 px-5">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">Leave Application Details</h1>
+                        <p class="text-lead text-white">Review your leave request details and status</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6">
+        {{#if error}}
+        <div class="row">
+            <div class="col">
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    {{#each error}}
+                    <span class="alert-inner--text">{{this}}</span><br>
+                    {{/each}}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {{/if}}
+        {{#if success}}
+        <div class="row">
+            <div class="col">
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    {{#each success}}
+                    <span class="alert-inner--text">{{this}}</span><br>
+                    {{/each}}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {{/if}}
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header border-0">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h3 class="mb-0">Application Details</h3>
+                            </div>
+                            <div class="col text-right">
+                                <a href="/user/standalone-demo/student-leaves" class="btn btn-sm btn-primary">
+                                    <i class="ni ni-bold-left"></i> Back to My Applications
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Status Section -->
+                        <div class="mb-4">
+                            <h5 class="h4 mb-3">Application Status</h5>
+                            <div class="status-indicator">
+                                {{#ifEquals leave.status 'pending'}}
+                                <div class="alert alert-warning" role="alert">
+                                    <div class="d-flex align-items-center">
+                                        <i class="ni ni-time-alarm text-warning mr-3" style="font-size: 1.5rem;"></i>
+                                        <div>
+                                            <strong>Pending Review</strong>
+                                            <p class="mb-0 mt-1">Your application is awaiting review by the programme leader.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                {{else}}
+                                    {{#ifEquals leave.status 'approved'}}
+                                    <div class="alert alert-success" role="alert">
+                                        <div class="d-flex align-items-center">
+                                            <i class="ni ni-check-bold text-success mr-3" style="font-size: 1.5rem;"></i>
+                                            <div>
+                                                <strong>Approved</strong>
+                                                <p class="mb-0 mt-1">Your leave application has been approved.</p>
+                                                {{#if leave.respondedAt}}
+                                                <small class="text-muted">Approved on {{formatDateTime leave.respondedAt}}</small>
+                                                {{/if}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {{else}}
+                                        {{#ifEquals leave.status 'rejected'}}
+                                        <div class="alert alert-danger" role="alert">
+                                            <div class="d-flex align-items-center">
+                                                <i class="ni ni-fat-remove text-danger mr-3" style="font-size: 1.5rem;"></i>
+                                                <div>
+                                                    <strong>Rejected</strong>
+                                                    <p class="mb-0 mt-1">Your leave application has been rejected.</p>
+                                                    {{#if leave.respondedAt}}
+                                                    <small class="text-muted">Rejected on {{formatDateTime leave.respondedAt}}</small>
+                                                    {{/if}}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {{else}}
+                                            {{#ifEquals leave.status 'expired'}}
+                                            <div class="alert" role="alert" style="background-color: #343a40; border-color: #343a40; color: white;">
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-clock mr-3" style="font-size: 1.5rem; color: white;"></i>
+                                                    <div>
+                                                        <strong style="color: white;">Expired</strong>
+                                                        <p class="mb-0 mt-1" style="color: white;">This application has expired. Please submit a new leave application.</p>
+                                                        <small style="color: #e9ecef;">Applications automatically expire after 30 days</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {{/ifEquals}}
+                                        {{/ifEquals}}
+                                    {{/ifEquals}}
+                                {{/ifEquals}}
+                            </div>
+                        </div>
+
+                        <!-- Application Information -->
+                        <div class="mb-4">
+                            <h5 class="h4 mb-3">Leave Information</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-control-label text-muted">From Date</label>
+                                        <div class="h5 mb-0">{{formatDate leave.fromDate}}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-control-label text-muted">To Date</label>
+                                        <div class="h5 mb-0">{{formatDate leave.toDate}}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-control-label text-muted">Duration</label>
+                                        <div class="h5 mb-0">{{calculateDays leave.fromDate leave.toDate}} day(s)</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-control-label text-muted">Applied On</label>
+                                        <div class="h5 mb-0">{{formatDateTime leave.createdAt}}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label class="form-control-label text-muted">Reason</label>
+                                        <div class="h5 mb-0">{{leave.reason}}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Explanation -->
+                        <div class="mb-4">
+                            <h5 class="h4 mb-3">Detailed Explanation</h5>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <p class="mb-0">{{leave.explanation}}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Supporting Document -->
+                        {{#if leave.documentUrl}}
+                        <div class="mb-4">
+                            <h5 class="h4 mb-3">Supporting Document</h5>
+                            <div class="d-flex align-items-center">
+                                <div class="icon icon-shape bg-primary text-white rounded-circle shadow mr-3">
+                                    <i class="ni ni-single-copy-04"></i>
+                                </div>
+                                <div>
+                                    <a href="{{leave.documentUrl}}" target="_blank" class="btn btn-outline-primary">
+                                        <i class="ni ni-folder-17 mr-2"></i>View Document
+                                    </a>
+                                    <p class="text-muted mb-0 mt-1">Click to view the uploaded supporting document</p>
+                                </div>
+                            </div>
+                        </div>
+                        {{/if}}
+
+                        <!-- Admin Response -->
+                        {{#if leave.response}}
+                        {{#ifEquals leave.status 'expired'}}
+                        {{else}}
+                        <div class="mb-4">
+                            <h5 class="h4 mb-3">Rejection Reason</h5>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <p class="mb-2">{{leave.response}}</p>
+                                    {{#if leave.respondedBy}}
+                                    <hr class="my-3">
+                                    <div class="d-flex align-items-center text-muted">
+                                        <i class="ni ni-single-02 mr-2"></i>
+                                        <small>Responded by {{leave.respondedBy.name}} on {{formatDateTime leave.respondedAt}}</small>
+                                    </div>
+                                    {{/if}}
+                                </div>
+                            </div>
+                        </div>
+                        {{/ifEquals}}
+                        {{/if}}
+
+                        <!-- Teacher Actions (if teacher is viewing) -->
+                        {{#if isTeacher}}
+                        {{#ifEquals leave.status 'pending'}}
+                        <div class="mb-4">
+                            <h5 class="h4 mb-3">Review Application</h5>
+                            <form action="/user/standalone-demo/respond-leave/{{leave._id}}" method="POST">
+                                <div class="form-group">
+                                    <label for="response" class="form-control-label">Response Note</label>
+                                    <textarea class="form-control" id="response" name="response" rows="3" 
+                                        placeholder="Provide your feedback or reason for the decision..." required></textarea>
+                                    <small class="form-text text-muted">This message will be visible to the student.</small>
+                                </div>
+                                <div class="d-flex">
+                                    <button type="submit" name="action" value="approve" class="btn btn-success mr-3">
+                                        <i class="ni ni-check-bold mr-2"></i>Approve Application
+                                    </button>
+                                    <button type="submit" name="action" value="reject" class="btn btn-danger">
+                                        <i class="ni ni-fat-remove mr-2"></i>Reject Application
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        {{/ifEquals}}
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="mb-0">Application Summary</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <div class="icon icon-shape bg-gradient-primary text-white rounded-circle shadow mb-3" style="width: 60px; height: 60px;">
+                                <i class="ni ni-calendar-grid-58" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <h4 class="mb-0">{{leave.studentName}}</h4>
+                            <p class="text-muted">{{leave.studentRollno}}</p>
+                        </div>
+
+                        <div class="application-stats">
+                            <div class="row">
+                                <div class="col-6 text-center">
+                                    <div class="stat-card">
+                                        <div class="h3 font-weight-bold text-primary mb-0">{{calculateDays leave.fromDate leave.toDate}}</div>
+                                        <span class="text-muted">Days</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 text-center">
+                                    <div class="stat-card">
+                                        <div class="h3 font-weight-bold text-{{statusColor leave.status}} mb-0">
+                                            {{#ifEquals leave.status 'pending'}}
+                                            <i class="ni ni-time-alarm"></i>
+                                            {{else}}
+                                                {{#ifEquals leave.status 'approved'}}
+                                                <i class="ni ni-check-bold"></i>
+                                                {{else}}
+                                                    {{#ifEquals leave.status 'expired'}}
+                                                    <i class="fas fa-clock" style="color: #343a40;"></i>
+                                                    {{else}}
+                                                    <i class="ni ni-fat-remove"></i>
+                                                    {{/ifEquals}}
+                                                {{/ifEquals}}
+                                            {{/ifEquals}}
+                                        </div>
+                                        <span class="text-muted text-capitalize">{{leave.status}}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="quick-actions">
+                            <h5 class="h6 text-muted mb-3">Quick Actions</h5>
+                            <div class="btn-group-vertical w-100">
+                                <a href="/user/standalone-demo/student-leaves" class="btn btn-outline-primary mb-2" style="padding: 12px 16px;">
+                                    <i class="ni ni-collection mr-2"></i>View All Applications
+                                </a>
+                                <a href="/user/standalone-demo/submit-leave" class="btn btn-outline-success" style="padding: 12px 16px;">
+                                    <i class="ni ni-fat-add mr-2"></i>New Application
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+});
+</script> 

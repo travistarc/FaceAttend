@@ -1,0 +1,81 @@
+<head>
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/footer.css" type="text/css">
+    <link rel="stylesheet" href="/assets/css/sidenav.css" type="text/css">
+    <script src="/assets/js/sidenav.js"></script>
+</head>
+<!-- Sidenav -->
+<div class="overlay"></div>
+<nav class="sidenav navbar navbar-vertical fixed-left navbar-expand-xs navbar-light bg-white" id="sidenav-main">
+    <div class="scrollbar-inner">
+        <!-- Brand -->
+        <div class="sidenav-header mt-5 pt-3 align-items-center">
+            <div class="d-flex flex-column align-items-center">
+                <div class="sidenav-logo-container mb-1">
+                    <i class="fas fa-camera-retro fa-2x text-primary"></i>
+                </div>
+                <a class="navbar-brand p-0" href="/">
+                    <h2 class="sidenav-brand-text">FaceAttend</h2>
+                </a>
+            </div>
+        </div>
+        <div class="navbar-inner">
+            <!-- Collapse -->
+            <div class="" id="sidenav-collapse-main">
+                <!-- Nav items -->
+                <ul class="navbar-nav mt-2">
+                    <li class="nav-item mt-1">
+                        <a {{# ifCond title '==' "Classes" }} class="nav-link active" {{else}} class="nav-link"
+                            {{/ifCond}} href="/classroom/userClasses">
+                            <i class="ni ni-bullet-list-67 text-primary"></i>
+                            <span class="nav-link-text">Classrooms</span>
+                        </a>
+                    </li>
+                    <li class="nav-item mt-1">
+                        <a class="nav-link" href="/user/profile">
+                            <i class="ni ni-single-02 text-yellow"></i>
+                            <span class="nav-link-text">Profile</span>
+                        </a>
+                    </li>
+                    <li class="nav-item mt-1">
+                        <a class="nav-link" href="/user/upload">
+                            <i class="ni ni-camera-compact text-info"></i>
+                            <span class="nav-link-text">Upload</span>
+                        </a>
+                    </li>
+                    <li class="nav-item mt-1">
+                        <a class="nav-link" href="/classroom/defaulterClasses">
+                            <i class="ni ni-chart-bar-32 text-danger"></i>
+                            <span class="nav-link-text">Barring</span>
+                        </a>
+                    </li>
+                    <li class="nav-item mt-1">
+                        <a {{# ifCond title '==' "Leave Applications" }} class="nav-link active" {{else}} class="nav-link"
+                            {{/ifCond}} href="/user/standalone-demo/student-leaves">
+                            <i class="ni ni-calendar-grid-58 text-success"></i>
+                            <span class="nav-link-text">Leave</span>
+                        </a>
+                    </li>
+                    <li class="nav-item mt-1">
+                        <a {{# ifCond title '==' "Timetable" }} class="nav-link active" {{else}} class="nav-link"
+                            {{/ifCond}} href="/user/standalone-demo/student-timetable">
+                            <i class="ni ni-time-alarm text-primary"></i>
+                            <span class="nav-link-text">Timetable</span>
+                        </a>
+                    </li>
+                    <li class="nav-item mt-2">
+                        <a class="nav-link" href="/user/logout">
+                            <i class="ni ni-user-run text-dark"></i>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <button type="button" id="sidebarCollapse" class="btn btn-info">
+        <i class="fas fa-align-left"></i>
+        <span></span>
+    </button>
+</nav>

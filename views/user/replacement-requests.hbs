@@ -1,0 +1,478 @@
+{{> header}}
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-8 col-lg-8 col-md-10 px-5">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">Class Replacement Requests</h1>
+                        <p class="text-lead text-white">View and manage schedule changes for class replacements</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6">
+        <div class="row">
+            <div class="col">
+                <div class="card">
+                    <!-- Card header -->
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">Class Replacement Requests</h3>
+                        <div class="d-flex align-items-center">
+                            <div class="btn-group mr-2" role="group">
+                                <button type="button" class="btn btn-sm btn-primary active" onclick="filterRequests('all')">All Requests</button>
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="filterRequests('pending')">Pending</button>
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="filterRequests('approved')">Approved</button>
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="filterRequests('rejected')">Rejected</button>
+                            </div>
+                            <a href="/user/timetable" class="btn btn-sm btn-secondary">
+                                <i class="fas fa-arrow-left mr-1"></i>Back to Timetable
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="table-responsive">
+                        <div class="px-4 py-3">
+                            <div class="form-group mb-0">
+                                <div class="input-group input-group-merge">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                    </div>
+                                    <input class="form-control" id="searchInput" placeholder="Search by course, location or date" type="text">
+                                </div>
+                            </div>
+                        </div>
+                        <table class="table align-items-center table-flush" id="requestsTable">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th scope="col">Requested By</th>
+                                    <th scope="col">Course</th>
+                                    <th scope="col">New Date</th>
+                                    <th scope="col">New Time</th>
+                                    <th scope="col">New Location</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Submitted On</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#if error}}
+                                <tr>
+                                    <td colspan="8" class="text-center text-danger">
+                                        <i class="fas fa-exclamation-triangle mr-2"></i>{{error}}
+                                    </td>
+                                </tr>
+                                {{else}}
+                                {{#if requests}}
+                                {{#each requests}}
+                                <tr data-status="{{this.status}}">
+                                    <td>
+                                        <span class="font-weight-bold">{{this.requestedBy}}</span>
+                                    </td>
+                                    <td>
+                                        <span class="mb-0 font-weight-bold">{{this.subject}}</span>
+                                        <small class="d-block text-muted">Original: {{this.originalDate}}, {{this.originalTime}}</small>
+                                        <small class="d-block text-muted">Location: {{this.originalLocation}}</small>
+                                    </td>
+                                    <td>{{this.newDate}}</td>
+                                    <td>{{this.newTime}}</td>
+                                    <td>{{this.newLocation}}</td>
+                                    <td>
+                                        <span class="badge {{this.statusBadgeClass}}">{{this.status}}</span>
+                                    </td>
+                                    <td>{{this.submittedDateTime}}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary" onclick="viewRequestDetails('{{this._id}}', '{{this.status}}', '{{this.originalSlotId}}', '{{this.subject}}', '{{this.originalDate}}', '{{this.originalTime}}', '{{this.originalLocation}}', '{{this.newDate}}', '{{this.newTime}}', '{{this.newLocation}}', '{{this.reason}}', '{{this.requestedBy}}', '{{this.reviewedBy}}', '{{this.reviewDate}}', '{{this.reviewComments}}', {{this.canApprove}})">View</button>
+                                    </td>
+                                </tr>
+                                {{/each}}
+                                {{else}}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">
+                                        <i class="fas fa-inbox mr-2"></i>No replacement requests found
+                                    </td>
+                                </tr>
+                                {{/if}}
+                                {{/if}}
+
+                                <!-- Empty state when no data -->
+                                <tr id="noDataRow" style="display: none;">
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        No replacement requests found
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        </div>
+                    </div>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Request Details Modal -->
+<div class="modal fade" id="requestDetailsModal" tabindex="-1" role="dialog" aria-labelledby="requestDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="requestDetailsModalLabel">Class Replacement Request Details</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="requestDetailsContent">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <div class="dropdown">
+                    <button class="btn btn-primary dropdown-toggle" type="button" id="statusDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Update Request
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="statusDropdown">
+                        <a class="dropdown-item" href="#" onclick="showApproveConfirm(currentRequestId)">Approve</a>
+                        <a class="dropdown-item" href="#" onclick="showRejectForm(currentRequestId)">Reject</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Form Modal -->
+<div class="modal fade" id="rejectFormModal" tabindex="-1" role="dialog" aria-labelledby="rejectFormModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rejectFormModalLabel">Rejection Reason</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="rejectForm">
+                    <input type="hidden" id="rejectRequestId" value="">
+                    <div class="form-group">
+                        <label for="rejectReason">Please provide a reason for rejection:</label>
+                        <textarea class="form-control" id="rejectReason" rows="3" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="submitReject()">Submit Rejection</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Approval Confirmation Modal -->
+<div class="modal fade" id="approveConfirmModal" tabindex="-1" role="dialog" aria-labelledby="approveConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="approveConfirmModalLabel">Confirm Approval</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to approve this class rescheduling request?</p>
+                <input type="hidden" id="approveRequestId" value="">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="confirmApprove()">Approve</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Function to filter requests by status
+    function filterRequests(status) {
+        const rows = document.querySelectorAll('#requestsTable tbody tr[data-status]');
+        const buttons = document.querySelectorAll('.btn-group button');
+        
+        // Update button states
+        buttons.forEach(btn => {
+            btn.classList.remove('btn-primary', 'active');
+            btn.classList.add('btn-outline-primary');
+        });
+        
+        event.target.classList.remove('btn-outline-primary');
+        event.target.classList.add('btn-primary', 'active');
+        
+        let visibleCount = 0;
+        
+        rows.forEach(row => {
+            if (status === 'all' || row.dataset.status === status) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        
+        // Show/hide no data row
+        const noDataRow = document.getElementById('noDataRow');
+        if (visibleCount === 0) {
+            noDataRow.style.display = '';
+        } else {
+            noDataRow.style.display = 'none';
+        }
+    }
+    
+    // Global variable to store current request ID
+    let currentRequestId = null;
+
+    // Function to view request details
+    function viewRequestDetails(requestId, status, originalSlotId, subject, originalDate, originalTime, originalLocation, newDate, newTime, newLocation, reason, requestedBy, reviewedBy, reviewDate, reviewComments, canApprove) {
+        currentRequestId = requestId; // Store the current request ID
+        
+        const detailsContent = `
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="heading-small text-muted mb-4">Original Slot Information</h6>
+                    <div class="pl-lg-4">
+                        <div class="form-group">
+                            <label class="form-control-label">Course</label>
+                            <p>${subject}</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-control-label">Requested By</label>
+                            <p>${requestedBy}</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-control-label">Original Date & Time</label>
+                            <p>${originalDate} (${originalTime})</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-control-label">Original Location</label>
+                            <p>${originalLocation}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="heading-small text-muted mb-4">Replacement Information</h6>
+                    <div class="pl-lg-4">
+                        <div class="form-group">
+                            <label class="form-control-label">New Date & Time</label>
+                            <p>${newDate} (${newTime})</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-control-label">New Location</label>
+                            <p>${newLocation}</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-control-label">Reason</label>
+                            <p>${reason}</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-control-label">Status</label>
+                            <p><span class="badge ${getStatusBadgeClass(status)}">${status.toUpperCase()}</span></p>
+                        </div>
+                        ${reviewedBy ? `
+                        <div class="form-group">
+                            <label class="form-control-label">Reviewed By</label>
+                            <p>${reviewedBy}</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-control-label">Review Date & Time</label>
+                            <p>${reviewDate || 'N/A'}</p>
+                        </div>
+                        ${status === 'rejected' ? `
+                        <div class="form-group">
+                            <label class="form-control-label">Rejection Reason</label>
+                            <p>${reviewComments || 'No comments'}</p>
+                        </div>
+                        ` : ''}
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('requestDetailsContent').innerHTML = detailsContent;
+        document.getElementById('requestDetailsModalLabel').textContent = `Class Replacement Request - ${subject}`;
+        
+        // Show/hide action buttons based on status
+        const actionButtons = document.querySelector('#requestDetailsModal .dropdown');
+        if (actionButtons) {
+            if (canApprove && status === 'pending') {
+                actionButtons.style.display = 'block';
+            } else {
+                actionButtons.style.display = 'none';
+            }
+        }
+        
+        $('#requestDetailsModal').modal('show');
+    }
+
+    function getStatusBadgeClass(status) {
+        switch(status) {
+            case 'approved':
+                return 'badge-success';
+            case 'rejected':
+                return 'badge-danger';
+            case 'pending':
+            default:
+                return 'badge-warning';
+        }
+    }
+    
+    // Function to handle showing reject form
+    function showRejectForm(requestId) {
+        $('#rejectRequestId').val(requestId);
+        $('#requestDetailsModal').modal('hide');
+        $('#rejectFormModal').modal('show');
+    }
+    
+    // Function to handle showing approve confirmation
+    function showApproveConfirm(requestId) {
+        $('#approveRequestId').val(requestId);
+        $('#requestDetailsModal').modal('hide');
+        $('#approveConfirmModal').modal('show');
+    }
+    
+    // Function to submit rejection with reason
+    function submitReject() {
+        const requestId = $('#rejectRequestId').val();
+        const reason = $('#rejectReason').val();
+        
+        if (!reason.trim()) {
+            alert('Please provide a reason for rejection');
+            return;
+        }
+        
+        // Show loading state
+        const submitBtn = document.querySelector('#rejectFormModal .btn-danger');
+        const originalBtnText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Rejecting...';
+        submitBtn.disabled = true;
+        
+        // Make API call to reject the request
+        fetch(`/user/api/review-replacement/${requestId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                action: 'reject',
+                comments: reason
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Restore button state
+            submitBtn.innerHTML = originalBtnText;
+            submitBtn.disabled = false;
+
+            if (data.success) {
+                alert(`Class replacement request has been rejected successfully.`);
+                
+                // Close the modal and refresh the page
+                $('#rejectFormModal').modal('hide');
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            } else {
+                alert('Error: ' + (data.error || 'Failed to reject request. Please try again.'));
+            }
+        })
+        .catch(error => {
+            // Restore button state
+            submitBtn.innerHTML = originalBtnText;
+            submitBtn.disabled = false;
+            
+            console.error('Error:', error);
+            alert('Error rejecting request. Please check your connection and try again.');
+        });
+    }
+    
+    // Function to confirm approval
+    function confirmApprove() {
+        const requestId = $('#approveRequestId').val();
+        
+        // Show loading state
+        const approveBtn = document.querySelector('#approveConfirmModal .btn-success');
+        const originalBtnText = approveBtn.innerHTML;
+        approveBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Approving...';
+        approveBtn.disabled = true;
+        
+        // Make API call to approve the request
+        fetch(`/user/api/review-replacement/${requestId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                action: 'approve',
+                comments: ''
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Restore button state
+            approveBtn.innerHTML = originalBtnText;
+            approveBtn.disabled = false;
+
+            if (data.success) {
+                alert(`Class replacement request has been approved successfully.`);
+                
+                // Close the modal and refresh the page
+                $('#approveConfirmModal').modal('hide');
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            } else {
+                alert('Error: ' + (data.error || 'Failed to approve request. Please try again.'));
+            }
+        })
+        .catch(error => {
+            // Restore button state
+            approveBtn.innerHTML = originalBtnText;
+            approveBtn.disabled = false;
+            
+            console.error('Error:', error);
+            alert('Error approving request. Please check your connection and try again.');
+        });
+    }
+    
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#requestsTable tbody tr[data-status]');
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            if (text.includes(searchTerm)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+    
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Any initialization code here
+    });
+</script>

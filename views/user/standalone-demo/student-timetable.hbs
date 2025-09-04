@@ -1,0 +1,1087 @@
+{{> student-header}}
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-8 col-lg-8 col-md-10 px-5">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">Student Timetable</h1>
+                        <p class="text-lead text-white">View your class timetables for different semesters</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-transparent">
+                        <div class="row align-items-center">
+                            <div class="col-md-5">
+                                <h3 class="mb-0">Student Timetable</h3>
+                            </div>
+                            <div class="col-md-7 text-right">
+                                <div class="btn-group btn-group-sm" style="white-space: nowrap; overflow-x: auto;">
+                                    <button class="btn btn-secondary" id="printBtn" style="white-space: nowrap;">
+                                        <i class="fas fa-print mr-1"></i>Print
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Timetable Selection Controls -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="timetableSelect" class="form-control-label">Select Timetable</label>
+                                <select class="form-control" id="timetableSelect">
+                                    <option value="">Choose a timetable...</option>
+                                    {{#each timetables}}
+                                    <option value="{{this._id}}" {{#if this.selected}}selected{{/if}}>
+                                        {{this.programmeCode}} - {{this.academicYear}} - Sem {{this.semesterNumber}}
+                                    </option>
+                                    {{/each}}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="weekSelect" class="form-control-label">Select Week</label>
+                                <select class="form-control" id="weekSelect" {{#unless selectedTimetable}}disabled{{/unless}}>
+                                    <option value="">Choose week...</option>
+                                    {{#each weekOptions}}
+                                    <option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+                                    {{/each}}
+                                </select>
+                            </div>
+                        </div>
+
+                        {{#if selectedTimetable}}
+                        <!-- Timetable Info -->
+                        <div class="card mb-4 shadow-sm">
+                            <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                <h5 class="mb-0" style="color: white;"><i class="fas fa-calendar-check mr-2" style="color: white;"></i>Current Timetable</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p class="mb-2"><i class="fas fa-graduation-cap text-primary mr-2"></i><strong>Programme:</strong><br>
+                                        <span class="text-muted">{{selectedTimetable.programmeName}}</span></p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <p class="mb-2"><i class="fas fa-calendar text-warning mr-2"></i><strong>Academic Year:</strong><br>
+                                        <span class="text-muted">{{selectedTimetable.academicYear}}</span></p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <p class="mb-2"><i class="fas fa-bookmark text-success mr-2"></i><strong>Semester:</strong><br>
+                                        <span class="text-muted">{{selectedTimetable.semesterNumber}}</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- View Toggle Buttons -->
+                        <div class="row mb-4">
+                            <div class="col-md-12 text-right">
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-info" id="toggleViewBtn">
+                                        <i class="fas fa-calendar-alt mr-1"></i>Calendar View
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Filter controls -->
+                        <div class="filter-container row mb-3">
+                            <div class="col-md-6">
+                                <label for="subjectFilter" class="form-control-label">Filter by Course</label>
+                                <select class="form-control form-control-sm" id="subjectFilter">
+                                    <option value="">All Courses</option>
+                                    {{#each subjects}}
+                                    <option value="{{this}}" {{#if (eq this ../filters.filterSubject)}}selected{{/if}}>{{this}}</option>
+                                    {{/each}}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="typeFilter" class="form-control-label">Filter by Type</label>
+                                <select class="form-control form-control-sm" id="typeFilter">
+                                    <option value="">All Types</option>
+                                    {{#each types}}
+                                    <option value="{{this}}" {{#if (eq this ../filters.filterType)}}selected{{/if}}>{{this}}</option>
+                                    {{/each}}
+                                </select>
+                            </div>
+                        </div>
+                        {{/if}}
+
+                        <!-- Timetable Display -->
+                        <!-- Table View -->
+                        <div class="table-responsive" id="tableView">
+                            <table class="table table-bordered table-striped timetable-table" id="timetableData">
+                                {{#if selectedTimetable}}
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Day</th>
+                                        <th>Date</th>
+                                        <th>Start Time</th>
+                                        <th>End Time</th>
+                                        <th>Course</th>
+                                        <th>Location</th>
+                                        <th>Type</th>
+                                    </tr>
+                                </thead>
+                                {{/if}}
+                                <tbody>
+                                    {{#each timetableData}}
+                                    <tr data-slot-id="{{this._id}}">
+                                        <td>{{this.dayOfWeek}}</td>
+                                        <td>{{this.date}}</td>
+                                        <td>{{this.startTime}}</td>
+                                        <td>{{this.endTime}}</td>
+                                        <td>{{this.subject}}</td>
+                                        <td>{{this.location}}</td>
+                                        <td>{{this.type}}</td>
+                                    </tr>
+                                    {{/each}}
+                                    {{#unless timetableData}}
+                                    <tr>
+                                        <td colspan="{{#if selectedTimetable}}7{{else}}1{{/if}}" class="text-center text-muted">
+                                            {{#if selectedTimetable}}
+                                                No classes scheduled for the selected week.
+                                            {{else}}
+                                                Please select a timetable to view your schedule.
+                                            {{/if}}
+                                        </td>
+                                    </tr>
+                                    {{/unless}}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Calendar View -->
+                        <div id="calendarView" style="display: none;">
+                            <!-- Legend -->
+                            <div class="calendar-legend mb-3">
+                                <div class="row justify-content-center">
+                                    <div class="col-auto">
+                                        <div class="legend-items d-flex flex-wrap justify-content-center align-items-center">
+                                            <div class="legend-item d-flex align-items-center mr-4 mb-2">
+                                                <div class="legend-color lecture mr-2"></div>
+                                                <span class="legend-text">Lecture</span>
+                                            </div>
+                                            
+                                            <div class="legend-item d-flex align-items-center mr-4 mb-2">
+                                                <div class="legend-color tutorial mr-2"></div>
+                                                <span class="legend-text">Tutorial</span>
+                                            </div>
+                                            <div class="legend-item d-flex align-items-center mr-4 mb-2">
+                                                <div class="legend-color practical mr-2"></div>
+                                                <span class="legend-text">Practical</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="calendar-grid">
+                                <div class="calendar-header">
+                                    <div class="time-column">Day/Time</div>
+                                    <div class="time-slot">9:00-10:00 AM</div>
+                                    <div class="time-slot">10:00-11:00 AM</div>
+                                    <div class="time-slot">11:00 AM-12:00 PM</div>
+                                    <div class="time-slot">12:00-1:00 PM</div>
+                                    <div class="time-slot">1:00-2:00 PM</div>
+                                    <div class="time-slot">2:00-3:00 PM</div>
+                                    <div class="time-slot">3:00-4:00 PM</div>
+                                    <div class="time-slot">4:00-5:00 PM</div>
+                                    <div class="time-slot">5:00-6:00 PM</div>
+                                    <div class="time-slot">6:00-7:00 PM</div>
+                                    <div class="time-slot">7:00-8:00 PM</div>
+                                </div>
+                                
+                                <div class="calendar-row" data-day="Monday">
+                                    <div class="day-label">Mon<br><span class="date-label" data-day="Monday"></span></div>
+                                    <div class="time-cell" data-time="09:00-10:00"></div>
+                                    <div class="time-cell" data-time="10:00-11:00"></div>
+                                    <div class="time-cell" data-time="11:00-12:00"></div>
+                                    <div class="time-cell" data-time="12:00-13:00"></div>
+                                    <div class="time-cell" data-time="13:00-14:00"></div>
+                                    <div class="time-cell" data-time="14:00-15:00"></div>
+                                    <div class="time-cell" data-time="15:00-16:00"></div>
+                                    <div class="time-cell" data-time="16:00-17:00"></div>
+                                    <div class="time-cell" data-time="17:00-18:00"></div>
+                                    <div class="time-cell" data-time="18:00-19:00"></div>
+                                    <div class="time-cell" data-time="19:00-20:00"></div>
+                                </div>
+                                
+                                <div class="calendar-row" data-day="Tuesday">
+                                    <div class="day-label">Tue<br><span class="date-label" data-day="Tuesday"></span></div>
+                                    <div class="time-cell" data-time="09:00-10:00"></div>
+                                    <div class="time-cell" data-time="10:00-11:00"></div>
+                                    <div class="time-cell" data-time="11:00-12:00"></div>
+                                    <div class="time-cell" data-time="12:00-13:00"></div>
+                                    <div class="time-cell" data-time="13:00-14:00"></div>
+                                    <div class="time-cell" data-time="14:00-15:00"></div>
+                                    <div class="time-cell" data-time="15:00-16:00"></div>
+                                    <div class="time-cell" data-time="16:00-17:00"></div>
+                                    <div class="time-cell" data-time="17:00-18:00"></div>
+                                    <div class="time-cell" data-time="18:00-19:00"></div>
+                                    <div class="time-cell" data-time="19:00-20:00"></div>
+                                </div>
+                                
+                                <div class="calendar-row" data-day="Wednesday">
+                                    <div class="day-label">Wed<br><span class="date-label" data-day="Wednesday"></span></div>
+                                    <div class="time-cell" data-time="09:00-10:00"></div>
+                                    <div class="time-cell" data-time="10:00-11:00"></div>
+                                    <div class="time-cell" data-time="11:00-12:00"></div>
+                                    <div class="time-cell" data-time="12:00-13:00"></div>
+                                    <div class="time-cell" data-time="13:00-14:00"></div>
+                                    <div class="time-cell" data-time="14:00-15:00"></div>
+                                    <div class="time-cell" data-time="15:00-16:00"></div>
+                                    <div class="time-cell" data-time="16:00-17:00"></div>
+                                    <div class="time-cell" data-time="17:00-18:00"></div>
+                                    <div class="time-cell" data-time="18:00-19:00"></div>
+                                    <div class="time-cell" data-time="19:00-20:00"></div>
+                                </div>
+                                
+                                <div class="calendar-row" data-day="Thursday">
+                                    <div class="day-label">Thu<br><span class="date-label" data-day="Thursday"></span></div>
+                                    <div class="time-cell" data-time="09:00-10:00"></div>
+                                    <div class="time-cell" data-time="10:00-11:00"></div>
+                                    <div class="time-cell" data-time="11:00-12:00"></div>
+                                    <div class="time-cell" data-time="12:00-13:00"></div>
+                                    <div class="time-cell" data-time="13:00-14:00"></div>
+                                    <div class="time-cell" data-time="14:00-15:00"></div>
+                                    <div class="time-cell" data-time="15:00-16:00"></div>
+                                    <div class="time-cell" data-time="16:00-17:00"></div>
+                                    <div class="time-cell" data-time="17:00-18:00"></div>
+                                    <div class="time-cell" data-time="18:00-19:00"></div>
+                                    <div class="time-cell" data-time="19:00-20:00"></div>
+                                </div>
+                                
+                                <div class="calendar-row" data-day="Friday">
+                                    <div class="day-label">Fri<br><span class="date-label" data-day="Friday"></span></div>
+                                    <div class="time-cell" data-time="09:00-10:00"></div>
+                                    <div class="time-cell" data-time="10:00-11:00"></div>
+                                    <div class="time-cell" data-time="11:00-12:00"></div>
+                                    <div class="time-cell" data-time="12:00-13:00"></div>
+                                    <div class="time-cell" data-time="13:00-14:00"></div>
+                                    <div class="time-cell" data-time="14:00-15:00"></div>
+                                    <div class="time-cell" data-time="15:00-16:00"></div>
+                                    <div class="time-cell" data-time="16:00-17:00"></div>
+                                    <div class="time-cell" data-time="17:00-18:00"></div>
+                                    <div class="time-cell" data-time="18:00-19:00"></div>
+                                    <div class="time-cell" data-time="19:00-20:00"></div>
+                                </div>
+                                
+                                <div class="calendar-row" data-day="Saturday">
+                                    <div class="day-label">Sat<br><span class="date-label" data-day="Saturday"></span></div>
+                                    <div class="time-cell" data-time="09:00-10:00"></div>
+                                    <div class="time-cell" data-time="10:00-11:00"></div>
+                                    <div class="time-cell" data-time="11:00-12:00"></div>
+                                    <div class="time-cell" data-time="12:00-13:00"></div>
+                                    <div class="time-cell" data-time="13:00-14:00"></div>
+                                    <div class="time-cell" data-time="14:00-15:00"></div>
+                                    <div class="time-cell" data-time="15:00-16:00"></div>
+                                    <div class="time-cell" data-time="16:00-17:00"></div>
+                                    <div class="time-cell" data-time="17:00-18:00"></div>
+                                    <div class="time-cell" data-time="18:00-19:00"></div>
+                                    <div class="time-cell" data-time="19:00-20:00"></div>
+                                </div>
+                                
+                                <div class="calendar-row" data-day="Sunday">
+                                    <div class="day-label">Sun<br><span class="date-label" data-day="Sunday"></span></div>
+                                    <div class="time-cell" data-time="09:00-10:00"></div>
+                                    <div class="time-cell" data-time="10:00-11:00"></div>
+                                    <div class="time-cell" data-time="11:00-12:00"></div>
+                                    <div class="time-cell" data-time="12:00-13:00"></div>
+                                    <div class="time-cell" data-time="13:00-14:00"></div>
+                                    <div class="time-cell" data-time="14:00-15:00"></div>
+                                    <div class="time-cell" data-time="15:00-16:00"></div>
+                                    <div class="time-cell" data-time="16:00-17:00"></div>
+                                    <div class="time-cell" data-time="17:00-18:00"></div>
+                                    <div class="time-cell" data-time="18:00-19:00"></div>
+                                    <div class="time-cell" data-time="19:00-20:00"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .timetable-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .timetable-table thead th {
+        background-color: #f6f9fc;
+        font-weight: 600;
+        text-align: center;
+        padding: 10px;
+        font-size: 0.875rem;
+        vertical-align: middle;
+        color: #525f7f;
+    }
+
+    .timetable-table tbody td {
+        padding: 10px;
+        text-align: center;
+        vertical-align: middle;
+        border: 1px solid #e9ecef;
+        font-size: 0.85rem;
+    }
+
+    .timetable-table tbody tr:hover {
+        background-color: rgba(246, 249, 252, 0.5);
+    }
+
+    .filter-container {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+
+    /* Calendar View Styles */
+    
+    /* Calendar Legend Styles */
+    .calendar-legend {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 0.375rem;
+        padding: 15px;
+    }
+    
+    .legend-item {
+        margin: 0;
+    }
+    
+    .legend-color {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        display: inline-block;
+    }
+    
+    .legend-color.lecture {
+        background: linear-gradient(135deg, #007bff, #6610f2);
+    }
+    
+    .legend-color.practical {
+        background: linear-gradient(135deg, #28a745, #20c997);
+    }
+    
+    .legend-color.tutorial {
+        background: linear-gradient(135deg, #ffc107, #fd7e14);
+    }
+    
+    .legend-color.lab {
+        background: linear-gradient(135deg, #dc3545, #e83e8c);
+    }
+    
+    .legend-text {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #495057;
+    }
+    
+    @media (max-width: 576px) {
+        .legend-items {
+            justify-content: center !important;
+        }
+        
+        .legend-item {
+            margin-right: 15px !important;
+        }
+    }
+    
+    .calendar-grid {
+        display: block;
+        overflow-x: auto;
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 0.375rem;
+        width: 100%;
+    }
+
+    .calendar-header {
+        display: flex;
+        background-color: #f8f9fa;
+        border-bottom: 2px solid #dee2e6;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        width: 100%;
+    }
+
+    .calendar-header .time-column {
+        min-width: 100px;
+        width: 100px;
+        flex-shrink: 0;
+        padding: 15px 10px;
+        font-weight: 600;
+        text-align: center;
+        background-color: #e9ecef;
+        border-right: 1px solid #dee2e6;
+        color: #495057;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    .calendar-header .time-slot {
+        flex: 1;
+        min-width: 0;
+        padding: 10px 5px;
+        text-align: center;
+        font-size: 0.75rem;
+        font-weight: 500;
+        border-right: 1px solid #dee2e6;
+        background-color: #f8f9fa;
+        color: #6c757d;
+    }
+
+    .calendar-row {
+        display: flex;
+        border-bottom: 1px solid #e9ecef;
+        width: 100%;
+    }
+
+    .calendar-row:hover {
+        background-color: #f8f9fa;
+    }
+
+    .day-label {
+        min-width: 100px;
+        width: 100px;
+        flex-shrink: 0;
+        padding: 15px 10px;
+        font-weight: 600;
+        text-align: center;
+        background-color: #e9ecef;
+        border-right: 1px solid #dee2e6;
+        color: #495057;
+    }
+
+    .date-label {
+        font-size: 0.75rem;
+        font-weight: 400;
+        color: #6c757d;
+    }
+
+    .time-cell {
+        flex: 1;
+        min-width: 0;
+        min-height: 80px;
+        border-right: 1px solid #e9ecef;
+        position: relative;
+        background-color: white;
+        overflow: visible; /* Allow spanning blocks to extend outside */
+    }
+
+    .time-cell.has-class {
+        /* background-color: #d4edda; */ /* Removed light green background */
+    }
+
+    .class-block {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        right: 2px;
+        bottom: 2px;
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        padding: 4px;
+        border-radius: 4px;
+        font-size: 0.65rem;
+        line-height: 1.2;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .class-block:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+
+    .class-block .subject {
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .class-block .location {
+        font-size: 0.6rem;
+        opacity: 0.9;
+        margin-bottom: 1px;
+    }
+
+    .class-block .teacher {
+        font-size: 0.55rem;
+        opacity: 0.8;
+    }
+
+    .class-block.lecture {
+        background: linear-gradient(135deg, #007bff, #6610f2);
+    }
+
+    .class-block.practical {
+        background: linear-gradient(135deg, #28a745, #20c997);
+    }
+
+    .class-block.tutorial {
+        background: linear-gradient(135deg, #ffc107, #fd7e14);
+        color: #212529;
+    }
+
+    .class-block.lab {
+        background: linear-gradient(135deg, #dc3545, #e83e8c);
+    }
+
+    /* Responsive calendar */
+    @media (max-width: 768px) {
+        .calendar-header .time-slot,
+        .time-cell {
+            min-width: 70px;
+            width: 70px;
+        }
+        
+        .calendar-header .time-column,
+        .day-label {
+            min-width: 80px;
+            width: 80px;
+        }
+        
+        .class-block {
+            font-size: 0.6rem;
+        }
+        
+        .class-block .location,
+        .class-block .teacher {
+            font-size: 0.55rem;
+        }
+    }
+
+    @media print {
+        .header, .filter-container, .header, .bg-gradient-primary, .card-header {
+            display: none !important;
+        }
+        
+        body {
+            padding: 0;
+            margin: 0;
+        }
+        
+        .card {
+            box-shadow: none !important;
+            border: none !important;
+            margin: 0 !important;
+        }
+        
+        .card-body {
+            padding: 0 !important;
+        }
+        
+        .table-responsive {
+            overflow: visible !important;
+        }
+    }
+</style>
+
+<script>
+    // Function to populate calendar view with timetable data
+    function populateCalendarView() {
+        // Clear existing class blocks
+        $('.time-cell').removeClass('has-class').empty().css({'position': '', 'height': ''});
+        
+        // Get current timetable data from the table
+        const timetableRows = $('#timetableData tbody tr');
+        
+        // Populate dates for the week
+        populateWeekDates();
+        
+        console.log('Total rows found:', timetableRows.length);
+        
+        // First pass: collect all slots by day and time
+        const slotsByDay = {};
+        
+        timetableRows.each(function() {
+            const row = $(this);
+            const dayOfWeek = row.find('td').eq(0).text().trim(); // Day column
+            const startTime = row.find('td').eq(2).text().trim(); // Start time column
+            const endTime = row.find('td').eq(3).text().trim(); // End time column
+            const subject = row.find('td').eq(4).text().trim(); // Subject column
+            const location = row.find('td').eq(5).text().trim(); // Location column
+            const type = row.find('td').eq(6).text().trim().toLowerCase(); // Type column
+            
+            if (!dayOfWeek || !startTime || !subject) {
+                return;
+            }
+            
+            if (!slotsByDay[dayOfWeek]) {
+                slotsByDay[dayOfWeek] = [];
+            }
+            
+            // Parse start and end times - handle both 12-hour and 24-hour formats
+            const parseTime = (timeStr) => {
+                // Handle different time formats
+                let cleanTime = timeStr.trim();
+                
+                // Check if it has AM/PM
+                const hasAmPm = /\s*(AM|PM|am|pm)\s*/.test(cleanTime);
+                
+                if (hasAmPm) {
+                    // 12-hour format
+                    const isPM = /PM|pm/.test(cleanTime);
+                    cleanTime = cleanTime.replace(/\s*(AM|PM|am|pm)\s*/g, '');
+                    const [hours, minutes = 0] = cleanTime.split(':').map(Number);
+                    let hour24 = hours;
+                    if (isPM && hours !== 12) hour24 += 12;
+                    if (!isPM && hours === 12) hour24 = 0;
+                    return hour24 + (minutes / 60);
+                } else {
+                    // 24-hour format or just number
+                    const [hours, minutes = 0] = cleanTime.split(':').map(Number);
+                    return hours + (minutes / 60);
+                }
+            };
+            
+            const startHour = parseTime(startTime);
+            const endHour = parseTime(endTime);
+            
+            slotsByDay[dayOfWeek].push({
+                dayOfWeek,
+                startTime,
+                endTime,
+                subject,
+                location,
+                type,
+                startHour,
+                endHour,
+                row
+            });
+        });
+        
+        // Second pass: for each day, group overlapping slots and position them
+        Object.keys(slotsByDay).forEach(dayOfWeek => {
+            const daySlots = slotsByDay[dayOfWeek];
+            console.log(`Processing ${daySlots.length} slots for ${dayOfWeek}`);
+            
+            // Find overlapping groups
+            const overlapGroups = [];
+            
+            daySlots.forEach((slot, index) => {
+                // Check if this slot belongs to any existing group
+                let addedToGroup = false;
+                
+                for (let groupIndex = 0; groupIndex < overlapGroups.length; groupIndex++) {
+                    const group = overlapGroups[groupIndex];
+                    
+                    // Check if slot overlaps with any slot in this group
+                    const overlapsWithGroup = group.some(groupSlot => {
+                        return !(slot.endHour <= groupSlot.startHour || slot.startHour >= groupSlot.endHour);
+                    });
+                    
+                    if (overlapsWithGroup) {
+                        group.push(slot);
+                        addedToGroup = true;
+                        break;
+                    }
+                }
+                
+                // If not added to any group, create a new group
+                if (!addedToGroup) {
+                    overlapGroups.push([slot]);
+                }
+            });
+            
+            console.log(`Found ${overlapGroups.length} overlap groups for ${dayOfWeek}`);
+            
+            // Position each group
+            overlapGroups.forEach((group, groupIndex) => {
+                console.log(`Group ${groupIndex} has ${group.length} slots`);
+                
+                if (group.length === 1) {
+                    // Single slot - use full height
+                    positionSlot(group[0], 0, false);
+                } else {
+                    // Multiple overlapping slots - use stacked layout
+                    group.forEach((slot, slotIndex) => {
+                        positionSlot(slot, slotIndex, true, group.length);
+                    });
+                }
+            });
+        });
+        
+        console.log('Calendar population completed');
+    }
+    
+    // Helper function to position a single slot
+    function positionSlot(slot, stackIndex, isStacked, totalStackedSlots = 1) {
+        const { dayOfWeek, startTime, endTime, subject, location, type, startHour, endHour } = slot;
+        
+        console.log(`Positioning ${subject} (${startTime} - ${endTime}) - Stack: ${stackIndex}/${totalStackedSlots}, Stacked: ${isStacked}`);
+        
+        // Find the corresponding calendar cell
+        const dayRow = $(`.calendar-row[data-day="${dayOfWeek}"]`);
+        if (dayRow.length === 0) {
+            console.log('Day row not found for:', dayOfWeek);
+            return;
+        }
+        
+        // Calculate duration in hours
+        const durationHours = endHour - startHour;
+        
+        // Calculate which time slot this class starts in (9 AM = index 0)
+        const startSlotIndex = Math.max(0, Math.floor(startHour - 9));
+        
+        // Calculate the position within the starting slot (0 = start of hour, 0.5 = 30 minutes)
+        const startOffsetInSlot = (startHour - 9) - startSlotIndex;
+        
+        if (startSlotIndex < 0 || startHour >= 20 || endHour <= 9 || durationHours <= 0) {
+            return;
+        }
+        
+        // Find the starting time cell
+        const startCell = dayRow.find('.time-cell').eq(startSlotIndex);
+        if (startCell.length === 0) {
+            return;
+        }
+        
+        // Mark the starting cell as having a class
+        startCell.addClass('has-class');
+        
+        // Create class block HTML with standardized time format in title
+        const classBlock = $(`
+            <div class="class-block ${type}" title="${subject} - ${location} (${startTime} - ${endTime})" data-start-time="${startTime}" data-end-time="${endTime}">
+                <div class="subject">${subject}</div>
+                <div class="time">${startTime} - ${endTime}</div>
+                <div class="location">${location}</div>
+            </div>
+        `);
+        
+        // Calculate positioning variables upfront
+        const cellWidth = startCell.outerWidth();
+        const blockWidthPercent = durationHours * 100;
+        const leftOffsetPercent = startOffsetInSlot * 100;
+        
+        // Calculate how many full columns this class might span
+        const endSlotIndex = Math.floor((endHour - 9));
+        const spansMultipleColumns = endSlotIndex > startSlotIndex;
+        
+        // Make the starting cell position relative to contain the absolute positioned block
+        startCell.css('position', 'relative');
+        
+        if (!isStacked) {
+            // Single slot - takes full cell height
+            if (spansMultipleColumns) {
+                // For classes spanning multiple columns, calculate total width in pixels
+                const numberOfColumns = durationHours;
+                const totalWidthPx = (numberOfColumns * cellWidth) - 2; // -2 for border adjustment
+                const leftOffsetPx = startOffsetInSlot * cellWidth;
+                
+                classBlock.css({
+                    'position': 'absolute',
+                    'width': `${totalWidthPx}px`,
+                    'left': `${leftOffsetPx}px`,
+                    'top': '1px',
+                    'bottom': '1px',
+                    'z-index': '10'
+                });
+                
+                // Mark all affected columns as having a class
+                for (let i = startSlotIndex; i <= endSlotIndex && i < 11; i++) {
+                    const cell = dayRow.find('.time-cell').eq(i);
+                    if (cell.length > 0) {
+                        cell.addClass('has-class');
+                    }
+                }
+            } else {
+                // For classes within a single column, use percentage-based positioning
+                classBlock.css({
+                    'position': 'absolute',
+                    'width': `${blockWidthPercent}%`,
+                    'left': `${leftOffsetPercent}%`,
+                    'top': '1px',
+                    'bottom': '1px',
+                    'z-index': '10'
+                });
+            }
+        } else {
+            // Stacked slots - calculate dynamic height to fill the cell
+            const minCellHeight = 80; // Match CSS min-height
+            const currentCellHeight = startCell.height() || minCellHeight;
+            
+            // For many stacked slots, ensure we have enough height for readability
+            // Increase minimum height per slot for better visibility when stacking
+            const minHeightPerSlot = totalStackedSlots <= 2 ? 40 : (totalStackedSlots <= 3 ? 50 : 60); // Progressive increase
+            const recommendedHeight = Math.max(minCellHeight, totalStackedSlots * minHeightPerSlot);
+            const cellHeight = Math.max(currentCellHeight, recommendedHeight);
+            
+            // Set the cell height if it needs to be increased
+            if (cellHeight > currentCellHeight) {
+                startCell.css('min-height', `${cellHeight}px`);
+            }
+            
+            const availableHeight = cellHeight - 4; // Leave 2px top and bottom margin
+            const blockHeight = Math.floor(availableHeight / totalStackedSlots); // Divide available height equally
+            const topOffset = stackIndex * blockHeight + 2; // +2 for top margin
+            
+            console.log(`Stacked positioning: totalSlots=${totalStackedSlots}, minHeightPerSlot=${minHeightPerSlot}px, cellHeight=${cellHeight}px, availableHeight=${availableHeight}px, blockHeight=${blockHeight}px, top=${topOffset}px`);
+            
+            if (spansMultipleColumns) {
+                // For classes spanning multiple columns, calculate total width in pixels
+                const numberOfColumns = durationHours;
+                const totalWidthPx = (numberOfColumns * cellWidth) - 2; // -2 for border adjustment
+                const leftOffsetPx = startOffsetInSlot * cellWidth;
+                
+                classBlock.css({
+                    'position': 'absolute',
+                    'width': `${totalWidthPx}px`,
+                    'left': `${leftOffsetPx}px`,
+                    'top': `${topOffset}px`,
+                    'height': `${blockHeight}px`,
+                    'z-index': `${10 + stackIndex}`
+                });
+                
+                // Mark all affected columns as having a class
+                for (let i = startSlotIndex; i <= endSlotIndex && i < 11; i++) {
+                    const cell = dayRow.find('.time-cell').eq(i);
+                    if (cell.length > 0) {
+                        cell.addClass('has-class');
+                        // Ensure all spanned cells have the same height
+                        if (cellHeight > cell.height()) {
+                            cell.css('min-height', `${cellHeight}px`);
+                        }
+                    }
+                }
+            } else {
+                // For classes within a single column, use percentage-based positioning
+                classBlock.css({
+                    'position': 'absolute',
+                    'width': `${blockWidthPercent}%`,
+                    'left': `${leftOffsetPercent}%`,
+                    'top': `${topOffset}px`,
+                    'height': `${blockHeight}px`,
+                    'z-index': `${10 + stackIndex}`
+                });
+            }
+        }
+        
+        // Append the class block to the starting cell
+        startCell.append(classBlock);
+    }
+    
+    // Function to populate week dates in calendar
+    function populateWeekDates() {
+        // Get the selected week from the dropdown
+        const selectedWeek = $('#weekSelect').val();
+        if (!selectedWeek) return;
+        
+        // Extract actual dates from the timetable data
+        const timetableRows = $('#timetableData tbody tr');
+        const dayDateMap = {};
+        
+        // Collect dates for each day from the timetable data
+        timetableRows.each(function() {
+            const row = $(this);
+            const dayOfWeek = row.find('td').eq(0).text().trim(); // Day column
+            const dateStr = row.find('td').eq(1).text().trim(); // Date column
+            
+            if (dayOfWeek && dateStr && !dayDateMap[dayOfWeek]) {
+                // Parse the date and format it as dd/mm/yyyy
+                const date = new Date(dateStr);
+                if (!isNaN(date.getTime())) {
+                    const formattedDate = date.toLocaleDateString('en-GB', { 
+                        day: '2-digit', 
+                        month: '2-digit',
+                        year: 'numeric'
+                    });
+                    dayDateMap[dayOfWeek] = formattedDate;
+                }
+            }
+        });
+        
+        // If we have at least one date, calculate the dates for all days of the week
+        if (Object.keys(dayDateMap).length > 0) {
+            // Find the first available date to use as reference
+            const firstAvailableDay = Object.keys(dayDateMap)[0];
+            const firstDate = new Date(Object.values(dayDateMap)[0].split('/').reverse().join('-')); // Convert dd/mm/yyyy to yyyy-mm-dd
+            
+            // Map day names to their index (Monday = 0, Sunday = 6)
+            const dayIndexMap = {
+                'Monday': 0, 'Tuesday': 1, 'Wednesday': 2, 'Thursday': 3,
+                'Friday': 4, 'Saturday': 5, 'Sunday': 6
+            };
+            
+            // Calculate the Monday of this week based on the reference date
+            const firstDayIndex = dayIndexMap[firstAvailableDay];
+            const mondayDate = new Date(firstDate);
+            mondayDate.setDate(firstDate.getDate() - firstDayIndex);
+            
+            // Generate dates for all days of the week
+            const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            daysOfWeek.forEach((day, index) => {
+                const dayDate = new Date(mondayDate);
+                dayDate.setDate(mondayDate.getDate() + index);
+                
+                const formattedDate = dayDate.toLocaleDateString('en-GB', { 
+                    day: '2-digit', 
+                    month: '2-digit',
+                    year: 'numeric'
+                });
+                
+                const dateLabel = $(`.date-label[data-day="${day}"]`);
+                dateLabel.text(formattedDate);
+            });
+        } else {
+            // If no timetable data, clear all dates
+            const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            daysOfWeek.forEach((day) => {
+                const dateLabel = $(`.date-label[data-day="${day}"]`);
+                dateLabel.text('');
+            });
+        }
+    }
+
+    $(document).ready(function() {
+        let selectedTimetableId = '{{selectedTimetableId}}';
+        let selectedWeek = {{selectedWeek}};
+
+        // Initialize calendar view if there's timetable data
+        if (selectedTimetableId && selectedWeek) {
+            populateCalendarView();
+        }
+
+        // Ensure the correct timetable is selected in the dropdown
+        if (selectedTimetableId) {
+            $('#timetableSelect').val(selectedTimetableId);
+        }
+
+        // Timetable selection change
+        $('#timetableSelect').on('change', function() {
+            const timetableId = $(this).val();
+            if (timetableId) {
+                window.location.href = `/user/standalone-demo/student-timetable?timetableId=${timetableId}&week=1`;
+            } else {
+                window.location.href = '/user/standalone-demo/student-timetable';
+            }
+        });
+
+        // Week selection change - auto load when changed
+        $('#weekSelect').on('change', function() {
+            selectedWeek = $(this).val();
+            if (selectedTimetableId && selectedWeek) {
+                window.location.href = `/user/standalone-demo/student-timetable?timetableId=${selectedTimetableId}&week=${selectedWeek}`;
+            }
+        });
+
+        // Toggle between table and calendar view
+        $('#toggleViewBtn').on('click', function() {
+            const tableView = $('#tableView');
+            const calendarView = $('#calendarView');
+            const filterContainer = $('.filter-container');
+            
+            if (tableView.is(':visible')) {
+                // Switch to calendar view
+                tableView.hide();
+                calendarView.show();
+                filterContainer.hide(); // Hide filter controls in calendar view
+                $(this).html('<i class="fas fa-table mr-1"></i>Table View').removeClass('btn-info').addClass('btn-secondary');
+                populateCalendarView();
+                showNotification('Switched to calendar view', 'info');
+            } else {
+                // Switch to table view
+                calendarView.hide();
+                tableView.show();
+                filterContainer.show(); // Show filter controls in table view
+                $(this).html('<i class="fas fa-calendar-alt mr-1"></i>Calendar View').removeClass('btn-secondary').addClass('btn-info');
+                showNotification('Switched to table view', 'info');
+            }
+        });
+
+        // Handle calendar cell clicks
+        $(document).on('click', '.class-block', function(e) {
+            e.stopPropagation();
+            const subject = $(this).find('.subject').text();
+            const location = $(this).find('.location').text();
+            const time = $(this).find('.time').text();
+            const teacher = $(this).find('.teacher').text();
+            
+            // Show class details in a notification
+            showNotification(`${subject} at ${location} (${time})<br>Teacher: ${teacher}`, 'info');
+        });
+
+        // Apply filters
+        $('#subjectFilter, #typeFilter').on('change', function() {
+            applyFilters();
+        });
+
+        function applyFilters() {
+            const subjectFilter = $('#subjectFilter').val().toLowerCase();
+            const typeFilter = $('#typeFilter').val();
+            
+            $('#timetableData tbody tr').each(function() {
+                const subject = $(this).find('td').eq(4).text().toLowerCase(); // Subject column
+                const type = $(this).find('td').eq(6).text(); // Type column
+                
+                let show = true;
+                
+                if (subjectFilter && !subject.includes(subjectFilter)) {
+                    show = false;
+                }
+                
+                if (typeFilter && type !== typeFilter) {
+                    show = false;
+                }
+                
+                $(this).toggle(show);
+            });
+        }
+
+        // Print functionality
+        $('#printBtn').on('click', function() {
+            window.print();
+        });
+
+        // Helper function to show notifications
+        function showNotification(message, type = 'info') {
+            const alertType = type === 'error' ? 'danger' : type;
+            const notificationEl = $(`
+                <div class="alert alert-${alertType} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            `);
+            
+            // Insert notification at the top of the content area
+            $('.container-fluid.mt--6').prepend(notificationEl);
+            
+            // Auto dismiss after 5 seconds
+            setTimeout(() => {
+                notificationEl.alert('close');
+            }, 5000);
+        }
+    });
+</script> 

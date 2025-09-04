@@ -1,0 +1,168 @@
+{{> header}}
+
+<link rel="stylesheet" href="/assets/css/form_style.css" type="text/css">
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-10 col-lg-8 col-md-8 px-10">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">Absentee Report</h1>
+                        <p class="text-lead text-white">Choose a date to view the attendance report for absentees</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6">
+        <!-- Date Selection Card -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-6 col-md-8">
+                <div class="card bg-secondary border-0">
+                    <div class="card-body px-lg-5 py-lg-4">
+                        <div class="text-center text-muted mb-4">
+                            <h4 style="font-family: 'Montserrat', sans-serif; font-weight: 500;">Select a date to generate the report</h4>
+                            {{#if message}}
+                            <div class="alert alert-danger">
+                                <p>{{message}}</p>
+                            </div>
+                            {{/if}}
+                        </div>
+                        <form method="POST" action="/user/absentFilter">
+                            <div class="form-group">
+                                <div class="input-group input-group-alternative">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="ni ni-calendar-grid-58"></i></span>
+                                    </div>
+                                    <input class="form-control datepicker" name="date" type="text" 
+                                           value="{{#if selectedDate}}{{selectedDate}}{{else}}{{/if}}" 
+                                           placeholder="DD/MM/YYYY" 
+                                           data-date-format="dd/mm/yyyy"
+                                           autocomplete="off" required>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary mt-2">Submit</button>
+                                <a href="/user/reports" class="btn btn-secondary mt-2">Back to Reports</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        {{#if showResults}}
+        <div class="col-sm-8 offset-sm-2">
+            <div class="card">
+                <div class="card-header border-0">
+                    <div class="row align-items-center">
+                        <div class="col-md-6 text-center text-md-left">
+                            <h3 class="mb-0">Absentees for {{queryDate}}</h3>
+                        </div>
+                        <div class="col-md-6 d-flex justify-content-center justify-content-md-end">
+                            <div class="mr-3">
+                                <a href="/user/downloadAbsent" class="btn btn-sm btn-primary">
+                                    <i class="ni ni-cloud-download-95 text-white mr-1"></i> Download XLS
+                                </a>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-primary dropdown-toggle" type="button" id="filterDropdown" 
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <i class="fas fa-filter text-white mr-1"></i> Filter
+                                </button>
+                                {{#if filterActive}}
+                                <a href="/user/absentFilter?date={{selectedDate}}" class="btn btn-sm btn-danger ml-2">Remove Filter</a>
+                                {{/if}}
+                                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="filterDropdown">
+                                    {{#each classes}}
+                                    {{#ifCond this.name '!=' ../activeClassname}}
+                                    <a class="dropdown-item" 
+                                       href="/user/absentFilter?date={{../selectedDate}}&filter={{this.name}}">{{this.name}}</a>
+                                    {{/ifCond}}
+                                    {{/each}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {{#if absent}}
+                <div class="table-responsive">
+                    <table class="table align-items-center table-flush">
+                        <thead class="thead-light">
+                            <tr>
+                                <th scope="col">Name</th>
+                                <th scope="col">Student ID</th>
+                                <th scope="col">Course</th>
+                                <th scope="col">Email</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each absent}}
+                            {{#each absentees}}
+                            <tr>
+                                <td>{{this}}</td>
+                                <td>{{lookup ../rollnumber @index}}</td>
+                                <td style="padding-left: 35px;">{{../this.class}}</td>
+                                <td>{{lookup ../email @index}}</td>
+                            </tr>
+                            {{/each}}
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+                {{else}}
+                <div class="card-body text-center">
+                    <div class="row">
+                        <div class="col">
+                            <i class="ni ni-check-bold text-success" style="font-size: 3rem;"></i>
+                            <h4 class="text-success mt-3">No Absentees Found</h4>
+                            <p class="text-muted">All students were present on the selected date.</p>
+                        </div>
+                    </div>
+                </div>
+                {{/if}}
+            </div>
+        </div>
+        {{/if}}
+    </div>
+    <div style="height: 15vh;"></div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // Configure the date picker to use DD/MM/YYYY format explicitly
+    $('.datepicker').datepicker({
+        format: 'dd/mm/yyyy',
+        autoclose: true,
+        todayHighlight: true,
+        orientation: 'bottom',
+        forceParse: true
+    });
+    
+    // Clear the default "Date" value when clicked
+    $('.datepicker').on('focus', function() {
+        if ($(this).val() === 'Date') {
+            $(this).val('');
+        }
+    });
+    
+    // Format display for better UX
+    $('.datepicker').on('changeDate', function(e) {
+        console.log('Date selected:', e.format());
+        console.log('Date object:', e.date);
+    });
+});
+</script>

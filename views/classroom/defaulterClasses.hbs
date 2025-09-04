@@ -1,0 +1,147 @@
+{{> header}}
+
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-8 col-lg-8 col-md-10 px-5">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">BARRED COURSES</h1>
+                        <p class="text-lead text-white">The courses that you are barred from final examination</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6 ">
+        {{#if barringNotReleased}}
+        <!-- Message when barring list is not released -->
+        <div class="col-sm-8 offset-sm-2">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-lock text-warning" style="font-size: 4rem;"></i>
+                    </div>
+                    <h3 class="text-dark">Barred List Not Released</h3>
+                    <p class="text-muted mb-0">The barred list for this semester has not been released yet.</p>
+                    <br>
+                    <p class="text-muted mb-0">Please check back later.</p>
+                </div>
+            </div>
+        </div>
+        {{else}}
+        <div class="col-sm-8 offset-sm-2">
+            <div class="card">
+                <div class="card-header border-0">
+                    <div class="row align-items-center">
+                        <div class="col text-center">
+                            <h4 class="mb-0">Courses with attendance <mark
+                                    style="background-color:tomato;">BELOW 80%</mark></h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <!-- Projects table -->
+                    <table class="table align-items-center table-flush">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>
+                                <th scope="col">Course</th>
+                                <th scope="col">Classes</th>
+                                <th scope="col">
+                                    <div style="padding-left: 50px;">Attendance</div>
+                                </th>
+                                <th scope="col">Appeal Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each defaulterClasses}}
+                            {{#ifCond classCounts '==' 0}}
+                            <div></div>
+                            {{else}}
+                            <tr>
+                                <td></td>
+                                <td>{{className}}</td>
+                                <td>
+                                    <div style="padding-left: 25px;">{{studentCounts}} / {{classCounts}}</div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <span class="mr-2">{{studentPercent}}%</span>
+                                        <div>
+                                            <div class="progress">
+                                                <div class="progress-bar bg-gradient-danger" role="progressbar"
+                                                    aria-valuenow="{{studentPercent}}" aria-valuemin="0"
+                                                    aria-valuemax="100" style="width: {{studentPercent}}%;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {{#if appealStatus}}
+                                        {{#ifCond appealStatus '==' 'pending'}}
+                                            <span class="badge badge-pill badge-warning">Pending</span>
+                                        {{else}}
+                                            {{#ifCond appealStatus '==' 'approved'}}
+                                                <span class="badge badge-pill badge-success">Approved</span>
+                                            {{else}}
+                                                {{#ifCond appealStatus '==' 'rejected'}}
+                                                    <span class="badge badge-pill badge-danger">Rejected</span>
+                                                {{else}}
+                                                    {{!-- For students, show recommended/not-recommended as pending --}}
+                                                    <span class="badge badge-pill badge-warning">Pending</span>
+                                                {{/ifCond}}
+                                            {{/ifCond}}
+                                        {{/ifCond}}
+                                    {{else}}
+                                        <span class="badge badge-pill badge-secondary">No Appeal</span>
+                                    {{/if}}
+                                </td>
+                                <td>
+                                    {{#if appealStatus}}
+                                        {{#ifCond appealStatus '==' 'pending'}}
+                                            <a href="/classroom/appeal-details/{{classId}}" class="btn btn-sm btn-primary">View Appeal</a>
+                                        {{else}}
+                                            {{#ifCond appealStatus '==' 'approved'}}
+                                                <a href="/classroom/appeal-details/{{classId}}" class="btn btn-sm btn-success">View Appeal</a>
+                                            {{else}}
+                                                {{#ifCond appealStatus '==' 'rejected'}}
+                                                    <a href="/classroom/appeal-details/{{classId}}" class="btn btn-sm btn-danger">View Appeal</a>
+                                                {{else}}
+                                                    {{!-- For recommended/not-recommended, show as pending style --}}
+                                                    <a href="/classroom/appeal-details/{{classId}}" class="btn btn-sm btn-primary">View Appeal</a>
+                                                {{/ifCond}}
+                                            {{/ifCond}}
+                                        {{/ifCond}}
+                                    {{else}}
+                                        <a href="/classroom/make-appeal/{{classId}}" class="btn btn-sm btn-primary">Make Appeal</a>
+                                    {{/if}}
+                                </td>
+                            </tr>
+                            {{/ifCond}}
+                            {{/each}}
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {{/if}}
+    </div>
+
+    <div style="height: 10vh;"></div>
+
+
+</div>

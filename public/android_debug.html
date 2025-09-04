@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Android Path Debug Test</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <h1>Android Path Debug Test</h1>
+    <p>This page simulates the Connect Android field behavior</p>
+    
+    <div>
+        <label>Connect Android:</label>
+        <input name="androidAddress" type="text" placeholder="Connect Android" value="">
+        <button onclick="testClearField()">Clear Field</button>
+        <button onclick="testSetPhone()">Set Phone IP</button>
+    </div>
+    
+    <div style="margin-top: 20px;">
+        <h3>Test Log:</h3>
+        <div id="log" style="background: #f0f0f0; padding: 10px; height: 200px; overflow-y: scroll;"></div>
+    </div>
+
+    <script>
+        function log(message) {
+            $('#log').append(new Date().toLocaleTimeString() + ': ' + message + '<br>');
+            $('#log').scrollTop($('#log')[0].scrollHeight);
+        }
+
+        function send_android_path(path){
+            log("Sending Android path to server: '" + path + "'");
+            fetch('/classroom/class-details',{
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    android_path: path
+                })
+            }).then(function(response){
+                log("Android path sent successfully: '" + path + "'");
+                return response.text();
+            }).then(function(data){
+                log("Server response: " + data);
+            }).catch(function(error){
+                log("Error sending Android path: " + error);
+            });
+        }
+
+        function testClearField() {
+            $('[name="androidAddress"]').val('');
+            send_android_path('');
+        }
+
+        function testSetPhone() {
+            $('[name="androidAddress"]').val('192.168.1.100:8080');
+            send_android_path('192.168.1.100:8080');
+        }
+
+        $(document).ready(function () {
+            log("Page loaded - testing Android field sync");
+            
+            // Simulate the fix: sync field value on page load
+            var androidInput = $('[name="androidAddress"]');
+            if (androidInput.length > 0) {
+                var currentValue = androidInput.val() || '';
+                log('🔧 Syncing Android field value with server: "' + currentValue + '"');
+                send_android_path(currentValue);
+            }
+            
+            $('[name="androidAddress"]').on('input',function(){
+                send_android_path(this.value);
+            });
+        });
+    </script>
+</body>
+</html>

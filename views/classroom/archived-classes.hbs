@@ -1,0 +1,203 @@
+{{> teacher-sidenav title="Archived Classes"}}
+
+<!-- Main content -->
+<div class="main-content" id="panel">
+    <!-- Topnav -->
+    <div class="container-fluid py-3 bg-primary " style="border-bottom:0.0625rem solid #e9ecef33 !important;">
+        <div class="row align-items-center">
+            <div class="col text-center text-sm-left">
+                <h5 style="font-family:'Montserrat', sans-serif; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;" class="h2 text-white d-inline-block mb-0 custom-heading">
+                    Archived Classrooms</h5>
+            </div>
+            <div class="col-right mr-3 d-none d-sm-block">
+                <div class="media align-items-center">
+                    <div class="media-body  ml-2">
+                        <h4 class="mb-0" style="color: white; font-family:'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.3px;">Welcome, <span class="font-weight-bold">{{this.user.name}}</span></h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Header -->
+    <div class="header bg-primary pb-3">
+        <div class="container-fluid">
+            <div class="header-body">
+                {{#if success}}
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    {{#if (eq success 'unarchived')}}
+                        Classroom has been successfully unarchived and moved back to your active classrooms.
+                    {{/if}}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                {{/if}}
+                
+                {{#if error}}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    {{#if (eq error 'unarchive_failed')}}
+                        Failed to unarchive the classroom. Please try again.
+                    {{/if}}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                {{/if}}
+                
+                <div class="row align-items-center py-4">
+                    <div class="col-auto ml-sm-auto" style="margin-bottom: 1rem;">
+                        <a href="/classroom/teacher-classrooms" class="btn btn-sm btn-neutral p-2"> <i
+                                class="fas fa-arrow-left text-primary mr-1"></i>
+                            Back to Active Classrooms</a>
+                    </div>
+                </div>
+
+                <!-- Card stats -->
+                <div class="row">
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card card-stats">
+                            <!-- Card body -->
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col">
+                                        <h5 class="card-title text-uppercase text-muted mb-0">Archived Classrooms</h5>
+                                        <span class="h2 font-weight-bold mb-0">{{totClass}}</span>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="icon icon-shape bg-gradient-orange text-white rounded-circle shadow">
+                                            <i class="fas fa-archive"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Page content -->
+    <div class="container-fluid">
+        {{#if classrooms.length}}
+        <div class="row ">
+            {{#each classrooms as |class i|}}
+            <div class="col-xl-4 mt--2">
+                <div class="card">
+                    <div id="cardHead" class="card-header border-0 bg-gradient-gray">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h4 class="mb-1 text-white">{{class.name}} - {{class.description}} <small class="text-white-50">(Archived)</small></h3>
+                            </div>
+                            <div class="col text-right">
+                                <a href="/classroom/class-details/{{class._id}}"
+                                    class="btn btn-sm btn-neutral mb-1 mr-1">Details</a>
+
+                                <form method="POST" action="/classroom/unarchive-class/{{class._id}}" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-success mb-1 mr-1" 
+                                            onclick="return confirm('Are you sure you want to unarchive this classroom? It will be moved back to your active classrooms.')"
+                                            title="Unarchive Classroom">
+                                        <i class="fas fa-undo"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-items-center table-flush">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th scope="col">Name</th>
+                                    <th scope="col">Classes</th>
+                                    <th scope="col">
+                                        <div style="padding-left: 50px;">Attendance</div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#maxItems 2 studentDetails}}
+                                <tr>
+                                    <td>{{name}}</td>
+                                    <td>
+                                        <div style="padding-left: 25px;">{{counts}} / {{../totLec}}</div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <span class="mr-2">{{percent}}%</span>
+                                            <div>
+                                                <div class="progress">
+                                                    <div class="progress-bar bg-gradient-danger" role="progressbar"
+                                                        aria-valuenow="{{percent}}" aria-valuemin="0"
+                                                        aria-valuemax="100" style="width: {{percent}}%;"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {{/maxItems}}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {{/each}}
+        </div>
+        {{else}}
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-archive fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Archived Classrooms</h4>
+                        <p class="text-muted">You don't have any archived classrooms yet. Classrooms you archive will appear here.</p>
+                        <a href="/classroom/teacher-classrooms" class="btn btn-primary">
+                            <i class="fas fa-arrow-left mr-1"></i> Back to Active Classrooms
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {{/if}}
+    </div>
+</div>
+
+<style>
+    /* Ensure all stats cards have the same height */
+    .card-stats {
+        height: 140px;
+        display: flex;
+        align-items: center;
+    }
+    
+    .card-stats .card-body {
+        flex: 1;
+        display: flex;
+        align-items: center;
+    }
+    
+    /* Custom heading styling */
+    .custom-heading {
+        text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+</style>
+
+<script>
+$(document).ready(function() {
+    // Prevent modal from closing when clicking on form elements
+    $('.modal').on('click', '.form-control, .input-group, .form-group, .modal-body, select', function(e) {
+        e.stopPropagation();
+    });
+    
+    // Additional event handler to prevent modal closure on any internal clicks
+    $('.modal').on('click', function(e) {
+        if (e.target === this) {
+            // Only close if clicked directly on the modal backdrop (outside content)
+            return;
+        } else {
+            // Prevent closing for any clicks inside the modal content
+            e.stopPropagation();
+        }
+    });
+});
+</script>

@@ -1,0 +1,301 @@
+{{> header}}
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-10 col-lg-8 col-md-8 px-10">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">
+                            Weekly Trends Report
+                        </h1>
+                        <p class="text-lead text-white">Analyze attendance patterns by comparing weeks within the current month</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6">
+        <div class="row">
+            <div class="col">
+                <div class="card shadow">
+                    <div class="card-header border-0">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h3 class="mb-0">{{currentMonth}} Weekly Attendance</h3>
+                            </div>
+                            <div class="col text-right">
+                                <a href="/user/reports" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-arrow-left mr-1"></i> Back to Reports
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Weekly Chart Section -->
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-8">
+                                <div class="card bg-gradient-default shadow">
+                                    <div class="card-header bg-transparent">
+                                        <div class="row align-items-center">
+                                            <div class="col">
+                                                <h6 class="text-uppercase text-light ls-1 mb-1">{{currentMonth}}</h6>
+                                                <h2 class="text-white mb-0">Weekly Comparison</h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <!-- Chart -->
+                                        <div class="chart">
+                                            <canvas id="weeklyChart" class="chart-canvas"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="card card-stats mb-4 mb-lg-0">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col">
+                                                <h5 class="card-title text-uppercase text-muted mb-0">Best Week</h5>
+                                                <span class="h2 font-weight-bold mb-0" id="bestWeek">Loading...</span>
+                                            </div>
+                                            <div class="col-auto">
+                                                <div class="icon icon-shape bg-success text-white rounded-circle shadow">
+                                                    <i class="fas fa-calendar-check"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card card-stats mb-4 mb-lg-0 mt-4">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col">
+                                                <h5 class="card-title text-uppercase text-muted mb-0">Lowest Week</h5>
+                                                <span class="h2 font-weight-bold mb-0" id="worstWeek">Loading...</span>
+                                            </div>
+                                            <div class="col-auto">
+                                                <div class="icon icon-shape bg-warning text-white rounded-circle shadow">
+                                                    <i class="fas fa-calendar-times"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                                        <!-- Weekly Data Table -->
+                        <div class="row mt-4">
+                            <div class="col">
+                                <div class="table-responsive">
+                                    <table class="table align-items-center table-flush">
+                                        <thead class="thead-light">
+                                            <tr>
+                                                <th scope="col">Week</th>
+                                                <th scope="col">Average Attendance</th>
+                                                <th scope="col">Performance</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {{#each weeklyAverages}}
+                                            <tr>
+                                                <td>{{@key}}</td>
+                                                <td>{{this}}%</td>
+                                                <td>
+                                                    {{#compare this '>' 85}}
+                                                        <span class="badge badge-pill badge-success">Excellent</span>
+                                                    {{else}}
+                                                        {{#compare this '>' 75}}
+                                                            <span class="badge badge-pill badge-info">Good</span>
+                                                        {{else}}
+                                                            {{#compare this '>' 65}}
+                                                                <span class="badge badge-pill badge-warning">Average</span>
+                                                            {{else}}
+                                                                <span class="badge badge-pill badge-danger">Needs Attention</span>
+                                                            {{/compare}}
+                                                        {{/compare}}
+                                                    {{/compare}}
+                                                </td>
+                                            </tr>
+                                            {{/each}}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Weekly data (now contains week numbers within months)
+    const weeklyData = {{{json weeklyAverages}}};
+    const monthlyData = {{{json monthlyAverages}}};
+    
+    // Find best and worst weeks
+    let bestWeek = { week: '', rate: 0 };
+    let worstWeek = { week: '', rate: 100 };
+    
+    Object.keys(weeklyData).forEach(week => {
+        const rate = parseFloat(weeklyData[week]);
+        if (rate > bestWeek.rate) {
+            bestWeek = { week, rate };
+        }
+        if (rate < worstWeek.rate) {
+            worstWeek = { week, rate };
+        }
+    });
+    
+    // Extract just the week number for display
+    const bestWeekMatch = bestWeek.week.match(/Week (\d+)/);
+    const worstWeekMatch = worstWeek.week.match(/Week (\d+)/);
+    
+    const bestWeekDisplay = bestWeekMatch ? `Week ${bestWeekMatch[1]}` : bestWeek.week;
+    const worstWeekDisplay = worstWeekMatch ? `Week ${worstWeekMatch[1]}` : worstWeek.week;
+    
+    document.getElementById('bestWeek').textContent = `${bestWeekDisplay} (${bestWeek.rate}%)`;
+    document.getElementById('worstWeek').textContent = `${worstWeekDisplay} (${worstWeek.rate}%)`;
+    
+    // Weekly Chart
+    const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+    
+    // Create simplified labels (just week numbers)
+    const simplifiedLabels = Object.keys(weeklyData).map(key => {
+        const match = key.match(/Week (\d+)/);
+        return match ? `Week ${match[1]}` : key;
+    });
+    
+    new Chart(weeklyCtx, {
+        type: 'bar',
+        data: {
+            labels: simplifiedLabels,
+            datasets: [{
+                label: 'Average Attendance (%)',
+                data: Object.values(weeklyData).map(v => parseFloat(v)),
+                backgroundColor: 'rgba(94, 114, 228, 0.8)',
+                borderColor: 'rgba(94, 114, 228, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        color: '#fff'
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.1)'
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: '#fff'
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.1)'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#fff'
+                    }
+                }
+            }
+        }
+    });
+    
+    // Monthly Chart
+    const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+    new Chart(monthlyCtx, {
+        type: 'line',
+        data: {
+            labels: Object.keys(monthlyData),
+            datasets: [{
+                label: 'Monthly Average (%)',
+                data: Object.values(monthlyData).map(v => parseFloat(v)),
+                borderColor: 'rgba(94, 114, 228, 1)',
+                backgroundColor: 'rgba(94, 114, 228, 0.1)',
+                borderWidth: 2,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        color: '#525f7f'
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.1)'
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: '#525f7f'
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.1)'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#525f7f'
+                    }
+                }
+            }
+        }
+    });
+    
+    // Update table to show simplified week names
+    const tableRows = document.querySelectorAll('tbody tr');
+    tableRows.forEach(row => {
+        const firstCell = row.querySelector('td:first-child');
+        if (firstCell) {
+            const match = firstCell.textContent.match(/Week (\d+)/);
+            if (match) {
+                firstCell.textContent = `Week ${match[1]}`;
+            }
+        }
+    });
+});
+</script>
+
+<style>
+.chart {
+    position: relative;
+    height: 350px;
+    width: 100%;
+}
+</style>

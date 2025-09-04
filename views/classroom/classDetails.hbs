@@ -1,0 +1,569 @@
+{{> teacher-sidenav}}
+
+<!-- Main content -->
+<div class="main-content" id="panel">
+    <!-- Topnav -->
+    <div class="container-fluid py-3 bg-primary top-padding" style="border-bottom:0.0625rem solid #e9ecef33 !important;" >
+        <div class="row align-items-center">
+            <div class="col col-lg-auto text-center text-sm-left">
+                <h5 style="font-family:'Montserrat', sans-serif; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;" class="h2 text-white d-inline-block mb-0 custom-heading">
+                    {{this.classroom.name}} - {{this.classroom.description}}
+                </h5>
+            </div>
+            {{#if errorMsg}}
+            <div class="mx-auto mb-0 text-center"> 
+                    <div class="alert alert-danger fade show " role="alert">
+                    <span class="alert-text mr-2 ">
+                        {{errorMsg}}
+                    </span>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>  
+            </div>
+            {{/if}}
+            {{#if existingSessionInfo}}
+            <!-- Hidden flag for modal trigger -->
+            <div id="sessionModalTrigger" data-session-id="{{existingSessionInfo.sessionId}}" data-start-time="{{existingSessionInfo.startTime}}" data-status="{{existingSessionInfo.status}}" style="display: none;"></div>
+            {{/if}}
+            <div class="col-right ml-auto mr-3 d-none d-sm-block">
+                <div class="media align-items-center">
+                    <div class="media-body  ml-2">
+                        <h4 class="mb-0" style="color: white; font-family:'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.3px;">Welcome, <span class="font-weight-bold">{{this.user.name}}</span></h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Header -->
+    <div class="header bg-primary pb-6">
+        <div class="container-fluid">
+            <div class="header-body">
+                <div class="row align-items-center py-4">
+                    <div class="col-auto" style="margin-bottom: 1rem;">
+                        {{#if this.classroom.archived}}
+                        <a href="/classroom/archived-classes" class="btn btn-sm btn-neutral p-2">
+                            <i class="fas fa-arrow-left text-primary mr-1"></i>
+                            Back to Archived Classrooms
+                        </a>
+                        {{else}}
+                        <a href="/classroom/teacher-classrooms" class="btn btn-sm btn-neutral p-2">
+                            <i class="fas fa-arrow-left text-primary mr-1"></i>
+                            Back to Classrooms
+                        </a>
+                        {{/if}}
+                    </div>
+                    {{#unless this.classroom.archived}}
+                    <div class="col text-center text-sm-right" style="margin-bottom: 0.5rem;">
+                        
+                        <div style="color: white; font-size:1.5rem;display:inline">
+                            <b style="font-size:1.2rem;">Classroom code:</b> {{this.classroom.classCode}}
+                        </div>
+                        
+                        <div class="btn btn-sm btn-neutral copy-code" data-code="{{this.classroom.classCode}}" data-toggle="tooltip" data-placement="top" title="Copy to clipboard">
+                            <i class="fas fa-clipboard" aria-hidden="true"></i> Copy code
+                        </div>
+                    </div>
+                    <div class="col-sm-right text-center text-sm-right mr-4">
+                        <div style="width:155px;" class="input-group mx-auto mr-sm-1">
+                            <input style="height:30px" class="form-control" id="androidAddress" name="androidAddress" type="text" placeholder="Enter camera IP">
+                        </div>
+                    </div>
+                    {{/unless}}
+                </div>
+
+                <!-- Card stats -->
+                <div class="row">
+                    {{#unless this.classroom.archived}}
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card card-stats">
+                            <!-- Card body -->
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col">
+                                        <h5 class="card-title text-uppercase text-muted mb-0">Total Classrooms</h5>
+                                        <span class="h2 font-weight-bold mb-0">{{totClass}}</span>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="icon icon-shape bg-gradient-red text-white rounded-circle shadow">
+                                            <i class="ni ni-active-40"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {{/unless}}
+
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card card-stats">
+                            <!-- Card body -->
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col">
+                                        <h5 class="card-title text-uppercase text-muted mb-0">Students Enrolled
+                                        </h5>
+                                        <span class="h2 font-weight-bold mb-0">{{totStu}}</span>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div
+                                            class="icon icon-shape bg-gradient-orange text-white rounded-circle shadow">
+                                            <i class="ni ni-chart-pie-35"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card card-stats">
+                            <!-- Card body -->
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col">
+                                        <h5 class="card-title text-uppercase text-muted mb-0">Classes Conducted
+                                        </h5>
+                                        <span class="h2 font-weight-bold mb-0">{{# if this.classroom.totLec}}
+                                            {{this.classroom.totLec}} {{else}} 0 {{/if}}</span>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="icon icon-shape bg-gradient-green text-white rounded-circle shadow">
+                                            <i class="ni ni-money-coins"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card card-stats">
+                            <!-- Card body -->
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col">
+                                        <h5 class="card-title text-uppercase text-muted mb-0">Average Attendance</h5>
+                                        <span class="h2 font-weight-bold mb-0">{{totP}}%</span>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="icon icon-shape bg-gradient-info text-white rounded-circle shadow">
+                                            <i class="ni ni-chart-bar-32"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Page content -->
+    <div class="container-fluid mt--5 ">
+        <div class="col-xl-10 offset-xl-1">
+            <div class="card">
+                <div class="card-header border-0 {{this.classroom.colour}}">
+                    <div class="row align-items-center">
+                        <div class="col text-center text-sm-left">
+                            <h3 class="mb-2">Students Enrolled{{#if this.classroom.archived}} <small class="text-white-50">(Archived Class)</small>{{/if}}</h3>
+                        </div>
+                        <div class="d-flex justify-content-center justify-content-sm-end flex-wrap">
+                            {{#unless this.classroom.archived}}
+                            {{#if totStu}}
+                            <button type="button" class="btn btn-sm btn-primary mr-3 mb-2" onclick="validateAndStartClass('{{this.classroom._id}}')">
+                                <i class="fas fa-camera text-white mr-2"></i>Start Class
+                            </button>
+                            {{else}}
+                            <button type="button" class="btn btn-sm btn-primary mr-3 mb-2" onclick="showNoStudentsAlert()">
+                                <i class="fas fa-camera text-white mr-2"></i>Start Class
+                            </button>
+                            {{/if}}
+                            <a href="/classroom/attendance-settings/{{this.classroom._id}}"
+                                class="btn btn-sm btn-info mr-3 mb-2"> <i class="fas fa-cog text-white mr-2"></i>Attendance
+                                Settings</a>
+                            <a href="/classroom/class-details/{{this.classroom._id}}/students/new"
+                                class="btn btn-sm btn-primary mr-3 mb-2"> <i class="fas fa-plus text-white mr-2"></i>Add
+                                Students</a>
+                            {{/unless}}
+                            <div class="dropdown mb-2">
+                                <button class="btn btn-sm btn-primary dropdown-toggle" type="button" id="programmeFilterDropdown" 
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <i class="fas fa-filter text-white mr-1"></i> Filter
+                                </button>
+                                {{#if (ne selectedProgramme 'all')}}
+                                <a href="/classroom/class-details/{{this.classroom._id}}" class="btn btn-sm btn-danger ml-1">Remove Filter</a>
+                                {{/if}}
+                                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="programmeFilterDropdown">
+                                    {{#if (ne selectedProgramme 'all')}}
+                                    <a class="dropdown-item" href="/classroom/class-details/{{this.classroom._id}}">All Programmes</a>
+                                    {{/if}}
+                                    {{#each availableProgrammes}}
+                                    {{#ifCond this '!=' ../selectedProgramme}}
+                                    <a class="dropdown-item" href="/classroom/class-details/{{../classroom._id}}?programme={{this}}">{{this}}</a>
+                                    {{/ifCond}}
+                                    {{/each}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <!-- Projects table -->
+                    <table class="table align-items-center table-flush">
+                        <thead class="thead-light">
+                            <tr>
+                                <th scope="col">Student ID</th>
+                                <th scope="col">Name</th>
+                                <th scope="col">Email</th>
+                                <th scope="col">Programme</th>
+                                <th scope="col">Classes</th>
+                                <th scope="col">
+                                    <div style="padding-left: 50px;">Attendance</div>
+                                </th>
+                                {{#unless ../classroom.archived}}
+                                <th scope="col">Remove A Student</th>
+                                {{/unless}}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each studentsByProgramme}}
+                            {{#each this}}
+                            <tr>
+                                <td>{{rollnumber}}</td>
+                                <td>{{name}}</td>
+                                <td>{{email}}</td>
+                                <td>{{#if class}}{{class}}{{else}}N/A{{/if}}</td>
+                                <td>
+                                    <div style="padding-left: 25px;">{{counts}} / {{../../classroom.totLec}}</div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <span class="mr-2">{{percent}}%</span>
+                                        <div>
+                                            <div class="progress">
+                                                <div class="progress-bar bg-gradient-danger" role="progressbar"
+                                                    aria-valuenow="{{percent}}" aria-valuemin="0" aria-valuemax="100"
+                                                    style="width: {{percent}}%;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                {{#unless ../../classroom.archived}}
+                                <td>
+                                    <div style="padding-left: 40px;">
+                                        <a href="/classroom/class-details/{{../../classroom._id}}/students/remove/{{this._id}}"
+                                            class="btn btn-sm btn-danger" style="font-size: 10px">
+                                            <i class="fas fa-minus text-white"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                                {{/unless}}
+                            </tr>
+                            {{/each}}
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    // Handle session management
+    function continueSession(sessionId) {
+        if (sessionId) {
+            // Redirect directly to the session
+            window.location.href = '/classroom/session/' + sessionId;
+        } else {
+            // Use API to get session info
+            $.get('/classroom/api/continue-session/{{classroom._id}}')
+                .done(function(response) {
+                    if (response.success) {
+                        window.location.href = '/classroom/session/' + response.sessionId;
+                    } else {
+                        alert('Failed to continue session: ' + response.error);
+                    }
+                })
+                .fail(function(xhr) {
+                    alert('Failed to continue session: ' + (xhr.responseJSON?.error || 'Unknown error'));
+                });
+        }
+    }
+
+    function endExistingSession() {
+        if (confirm('Are you sure you want to end the current session? This will complete the attendance for that session.')) {
+            $.post('/classroom/api/force-end-session/{{classroom._id}}')
+                .done(function(response) {
+                    if (response.success) {
+                        alert(response.message);
+                        // Redirect to start a new session
+                        window.location.href = '/classroom/take_attendance/{{classroom._id}}';
+                    } else {
+                        alert('Failed to end session: ' + response.error);
+                    }
+                })
+                .fail(function(xhr) {
+                    alert('Failed to end session: ' + (xhr.responseJSON?.error || 'Unknown error'));
+                });
+        }
+    }
+
+    // Copy code functionality
+    $(document).ready(function() {
+        $('.copy-code').click(function() {
+            const code = $(this).data('code');
+            navigator.clipboard.writeText(code).then(function() {
+                $(this).attr('title', 'Copied!').tooltip('dispose').tooltip('show');
+                setTimeout(() => {
+                    $(this).attr('title', 'Copy to clipboard').tooltip('dispose');
+                }, 2000);
+            }.bind(this));
+        });
+        
+        // Initialize tooltips
+        $('[data-toggle="tooltip"]').tooltip();
+    });
+
+    // Show alert when trying to start class with no students
+    function showNoStudentsAlert() {
+        alert('Cannot start class! Please add students to this classroom before starting a class session.');
+    }
+
+    // Validate IP address format
+    function validateIPAddress(ip) {
+        if (!ip || ip.trim() === '') {
+            return true; // Empty is valid (will use webcam)
+        }
+        
+        // Regex for IP:port format (e.g., 192.168.1.100:8080)
+        const ipPortRegex = /^(\d{1,3}\.){3}\d{1,3}:\d{1,5}$/;
+        
+        if (!ipPortRegex.test(ip)) {
+            return false;
+        }
+        
+        // Validate IP octets (0-255) and port (1-65535)
+        const parts = ip.split(':');
+        const ipParts = parts[0].split('.');
+        const port = parseInt(parts[1]);
+        
+        // Check IP octets
+        for (let octet of ipParts) {
+            const num = parseInt(octet);
+            if (num < 0 || num > 255) {
+                return false;
+            }
+        }
+        
+        // Check port range
+        if (port < 1 || port > 65535) {
+            return false;
+        }
+        
+        return true;
+    }
+
+    // Validate and start class
+    function validateAndStartClass(classroomId) {
+        const androidIP = document.getElementById('androidAddress').value.trim();
+        
+        // Validate IP
+        if (!validateIPAddress(androidIP)) {
+            alert('Please enter a valid IP address with port (e.g., 192.168.1.100:8080) or leave empty to use webcam');
+            return;
+        }
+        
+        // If validation passes, submit the Android IP and redirect
+        if (androidIP && androidIP !== '') {
+            // Submit Android IP to server
+            fetch('/classroom/class-details', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `android_path=${encodeURIComponent(androidIP)}`
+            })
+            .then(response => {
+                if (response.ok) {
+                    // Redirect to take attendance
+                    window.location.href = `/classroom/take_attendance/${classroomId}`;
+                } else {
+                    throw new Error('Failed to set camera IP');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to set camera IP. Please try again.');
+            });
+        } else {
+            // No IP provided, use webcam - redirect directly
+            window.location.href = `/classroom/take_attendance/${classroomId}`;
+        }
+    }
+
+    // Real-time validation on input
+    document.addEventListener('DOMContentLoaded', function() {
+        const androidInput = document.getElementById('androidAddress');
+        
+        if (androidInput) {
+            androidInput.addEventListener('input', function() {
+                const value = this.value.trim();
+                
+                if (value === '') {
+                    this.classList.remove('is-invalid', 'is-valid');
+                    return;
+                }
+                
+                if (validateIPAddress(value)) {
+                    this.classList.remove('is-invalid');
+                    this.classList.add('is-valid');
+                } else {
+                    this.classList.remove('is-valid');
+                    this.classList.add('is-invalid');
+                }
+            });
+        }
+    });
+</script>
+
+<style>
+    /* Ensure all stats cards have the same height */
+    .card-stats {
+        height: 140px;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .card-stats .card-body {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        min-height: 108px;
+        padding: 1.5rem;
+        position: relative;
+    }
+    
+    .card-stats .card-title {
+        line-height: 1.2;
+        min-height: 2.4em; /* Ensures space for 2 lines of text */
+        padding-right: 60px; /* Space for icon */
+    }
+    
+    .card-stats .col {
+        padding-right: 0;
+    }
+    
+    /* Position icons in top right corner */
+    .card-stats .col-auto {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+    }
+    
+    .card-stats .icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .card-stats .icon i {
+        font-size: 1.25rem;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .card-stats {
+            margin-bottom: 1rem;
+        }
+    }
+</style>
+
+<!-- Active Session Modal -->
+<div class="modal fade" id="activeSessionModal" tabindex="-1" role="dialog" aria-labelledby="activeSessionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-gradient-warning text-white border-0">
+                <h5 class="modal-title font-weight-bold" id="activeSessionModalLabel">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>Active Session Detected
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <div class="mb-4">
+                    <div class="icon icon-shape bg-gradient-warning text-white rounded-circle mx-auto mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-clock" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 class="text-dark mb-3">Session Already Running</h4>
+                    <p class="text-muted mb-4">There's already an active class session for this classroom. You can continue with the existing session or cancel to stay on this page.</p>
+                </div>
+                
+                <div class="card bg-light border-0 mb-4">
+                    <div class="card-body py-3">
+                        <div class="row text-center">
+                            <div class="col-12">
+                                <div class="text-muted small text-uppercase font-weight-bold mb-1">Started</div>
+                                <div class="font-weight-bold text-dark" id="modalStartTime"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 justify-content-center pb-4">
+                <button type="button" class="btn btn-success btn-lg px-4 mr-3" id="continueSessionBtn">
+                    <i class="fas fa-play mr-2"></i>Continue Session
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-lg px-4" data-dismiss="modal">
+                    <i class="fas fa-times mr-2"></i>Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // Check if there's an active session to show modal
+    const sessionTrigger = document.getElementById('sessionModalTrigger');
+    if (sessionTrigger) {
+        const sessionId = sessionTrigger.getAttribute('data-session-id');
+        const startTime = sessionTrigger.getAttribute('data-start-time');
+        const status = sessionTrigger.getAttribute('data-status');
+        
+        // Format the start time properly
+        let formattedStartTime = 'Unknown';
+        if (startTime) {
+            try {
+                const date = new Date(startTime);
+                formattedStartTime = date.toLocaleString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                });
+            } catch (e) {
+                formattedStartTime = startTime;
+            }
+        }
+        
+        // Populate modal with formatted data
+        document.getElementById('modalStartTime').textContent = formattedStartTime;
+        
+        // Set up continue button
+        document.getElementById('continueSessionBtn').onclick = function() {
+            continueSession(sessionId);
+        };
+        
+        // Show the modal
+        $('#activeSessionModal').modal('show');
+    }
+});
+</script>

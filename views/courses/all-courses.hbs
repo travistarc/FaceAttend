@@ -1,0 +1,257 @@
+{{> header}}
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-10 col-lg-8 col-md-8 px-10">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">ALL COURSES</h1>
+                        <p class="text-lead text-white">Showing all the courses available in the system
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6 ">
+        {{#if success}}
+        <div class="alert alert-success alert-dismissible fade show col-sm-10 offset-sm-1" role="alert">
+            <span class="alert-icon"><i class="fas fa-check"></i></span>
+            <span class="alert-text">{{success}}</span>
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        {{/if}}
+
+        {{#if error}}
+        <div class="alert alert-danger alert-dismissible fade show col-sm-10 offset-sm-1" role="alert">
+            <span class="alert-icon"><i class="fas fa-exclamation-triangle"></i></span>
+            <span class="alert-text">{{error}}</span>
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        {{/if}}
+
+        <div class="col-sm-10 offset-sm-1">
+            <div class="card">
+                <div class="card-header border-0">
+                    <div class="row align-items-center">
+                        <div class="col-6">
+                            <h3 class="mb-2">View The List Of Courses</h3>
+                        </div>
+                        <div class="col-6 text-right">
+                            <button type="button" class="btn btn-sm btn-success" data-toggle="modal" data-target="#addCourseModal">
+                                <i class="fas fa-plus text-white mr-2"></i>Add Course
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <div class="px-4 py-3">
+                        <div class="form-group mb-0">
+                            <div class="input-group input-group-merge">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                </div>
+                                <input class="form-control" placeholder="Search by course code or name" type="text" id="courseSearch">
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Courses table -->
+                    <table class="table align-items-center table-flush">
+                        <thead class="thead-light">
+                            <tr>
+                                <th scope="col">Course Code</th>
+                                <th scope="col">Course Name</th>
+                                <th scope="col">Credit Hours</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each courses}}
+                            <tr>
+                                <td>
+                                    {{this.courseCode}}
+                                </td>
+                                <td>{{this.courseName}}</td>
+                                <td>{{this.creditHours}}</td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-primary" onclick="openEditModal('{{this._id}}', '{{this.courseCode}}', '{{this.courseName}}', '{{this.creditHours}}')">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+                                    <form method="POST" action="/courses/delete-course/{{this._id}}" style="display: inline;" 
+                                          onsubmit="return confirm('Are you sure you want to delete this course? This action cannot be undone!')">
+                                        <button type="submit" class="btn btn-sm btn-danger ml-1">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {{else}}
+                            <tr>
+                                <td colspan="4" class="text-center py-4">
+                                    <div class="text-center">
+                                        <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                                        <h5 class="text-muted">No courses found</h5>
+                                        <p class="text-sm text-muted">
+                                            <a href="#" data-toggle="modal" data-target="#addCourseModal">Add a new course</a>.
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Course Modal -->
+<div class="modal fade" id="addCourseModal" tabindex="-1" role="dialog" aria-labelledby="addCourseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addCourseModalLabel">
+                    <i class="fas fa-plus text-success mr-2"></i>Add New Course
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="addCourseForm" method="POST" action="/courses/add-course">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="courseCode" class="form-control-label">Course Code *</label>
+                                <input type="text" class="form-control" id="courseCode" name="courseCode" 
+                                       placeholder="e.g., BACS1001" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="creditHours" class="form-control-label">Credit Hours *</label>
+                                <input type="number" class="form-control" id="creditHours" name="creditHours" 
+                                       placeholder="e.g., 3" min="1" max="6" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="courseName" class="form-control-label">Course Name *</label>
+                        <input type="text" class="form-control" id="courseName" name="courseName" 
+                               placeholder="e.g., Introduction to Computer Science" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="submit" form="addCourseForm" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Add Course
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Course Modal -->
+<div class="modal fade" id="editCourseModal" tabindex="-1" role="dialog" aria-labelledby="editCourseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editCourseModalLabel">
+                    <i class="fas fa-edit text-primary mr-2"></i>Edit Course
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editCourseForm" method="POST" action="">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editCourseCode" class="form-control-label">Course Code *</label>
+                                <input type="text" class="form-control" id="editCourseCode" name="courseCode" 
+                                       placeholder="e.g., BACS1001" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editCreditHours" class="form-control-label">Credit Hours *</label>
+                                <input type="number" class="form-control" id="editCreditHours" name="creditHours" 
+                                       placeholder="e.g., 3" min="1" max="6" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editCourseName" class="form-control-label">Course Name *</label>
+                        <input type="text" class="form-control" id="editCourseName" name="courseName" 
+                               placeholder="e.g., Introduction to Computer Science" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="submit" form="editCourseForm" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Update Course
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Clear form when modal is closed
+$('#addCourseModal').on('hidden.bs.modal', function () {
+    $('#addCourseForm')[0].reset();
+});
+
+$('#editCourseModal').on('hidden.bs.modal', function () {
+    $('#editCourseForm')[0].reset();
+});
+
+// Auto-show modal if there's an error (meaning form was submitted but had validation errors)
+$(document).ready(function() {
+    {{#if error}}
+    $('#addCourseModal').modal('show');
+    {{/if}}
+});
+
+// Search functionality
+$('#courseSearch').on('keyup', function() {
+    var value = $(this).val().toLowerCase();
+    $('tbody tr').filter(function() {
+        $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+    });
+});
+
+// Function to open edit modal with course data
+function openEditModal(courseId, courseCode, courseName, creditHours) {
+    $('#editCourseCode').val(courseCode);
+    $('#editCourseName').val(courseName);
+    $('#editCreditHours').val(creditHours);
+    $('#editCourseForm').attr('action', '/courses/edit-course/' + courseId);
+    $('#editCourseModal').modal('show');
+}
+</script>

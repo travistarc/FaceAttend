@@ -1,0 +1,478 @@
+{{> header}}
+
+<!-- Main content -->
+<div class="main-content">
+    <!-- Header -->
+    <div class="header bg-gradient-primary py-6 py-lg-7 pt-lg-8">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-10 col-lg-8 col-md-8 px-10">
+                        <h1 class="text-white" style="font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">
+                            Perfect Attendance Report
+                        </h1>
+                        <p class="text-lead text-white">Recognize students with excellent attendance records</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="separator separator-bottom separator-skew zindex-100">
+            <svg x="0" y="0" viewBox="0 0 2560 100" preserveAspectRatio="none" version="1.1"
+                xmlns="http://www.w3.org/2000/svg">
+                <polygon class="fill-default" points="2560 0 2560 100 0 100"></polygon>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Page content -->
+    <div class="container-fluid mt--6">
+        <div class="row">
+            <div class="col">
+                <div class="card shadow">
+                    <div class="card-header border-0">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h3 class="mb-0">High Achievers - Perfect Attendance</h3>
+                                <p class="text-muted mb-0">Students with 90% or higher attendance rate</p>
+                            </div>
+                            <div class="col text-right">
+                                <a href="/user/reports" class="btn btn-sm btn-outline-primary ml-2">
+                                    <i class="fas fa-arrow-left mr-1"></i> Back to Reports
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Cards -->
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <div class="col-lg-3">
+                                <div class="card card-stats mb-4 mb-lg-0">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col">
+                                                <h5 class="card-title text-uppercase text-muted mb-0">Perfect (100%)</h5>
+                                                <span class="h2 font-weight-bold mb-0" id="perfectCount">0</span>
+                                            </div>
+                                            <div class="col-auto">
+                                                <div class="icon icon-shape text-white rounded-circle shadow" style="background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);">
+                                                    <i class="fas fa-trophy"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3">
+                                <div class="card card-stats mb-4 mb-lg-0">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col">
+                                                <h5 class="card-title text-uppercase text-muted mb-0">Excellent (95%+)</h5>
+                                                <span class="h2 font-weight-bold mb-0" id="excellentCount">0</span>
+                                            </div>
+                                            <div class="col-auto">
+                                                <div class="icon icon-shape bg-success text-white rounded-circle shadow">
+                                                    <i class="fas fa-star"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3">
+                                <div class="card card-stats mb-4 mb-lg-0">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col">
+                                                <h5 class="card-title text-uppercase text-muted mb-0">Very Good (90%+)</h5>
+                                                <span class="h2 font-weight-bold mb-0" id="verygoodCount">0</span>
+                                            </div>
+                                            <div class="col-auto">
+                                                <div class="icon icon-shape bg-info text-white rounded-circle shadow">
+                                                    <i class="fas fa-medal"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3">
+                                <div class="card card-stats mb-4 mb-lg-0">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col">
+                                                <h5 style=class="card-title text-uppercase text-muted mb-0">Total High Achievers</h5>
+                                                <span class="h2 font-weight-bold mb-0">{{perfectAttendanceStudents.length}}</span>
+                                            </div>
+                                            <div class="col-auto">
+                                                <div class="icon icon-shape bg-warning text-white rounded-circle shadow">
+                                                    <i class="fas fa-users"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{#if perfectAttendanceStudents.length}}
+                        <!-- Filter Buttons -->
+                        <div class="row mb-4">
+                            <div class="col">
+                                <div class="btn-group" role="group" aria-label="Filter options">
+                                    <button type="button" class="btn btn-outline-primary active" onclick="filterTable('all')">All Achievers</button>
+                                    <button type="button" class="btn btn-outline-primary" onclick="filterTable('perfect')">Perfect</button>
+                                    <button type="button" class="btn btn-outline-success" onclick="filterTable('excellent')">Excellent</button>
+                                    <button type="button" class="btn btn-outline-info" onclick="filterTable('verygood')">Very Good</button>
+                                </div>
+                            </div>
+                            <div class="col text-right">
+                                <button class="btn btn-success btn-sm" onclick="exportToExcel()">
+                                    <i class="fas fa-download mr-1"></i> Download XLS
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- High Achievers Table -->
+                        <div class="table-responsive">
+                            <table class="table align-items-center table-flush" id="achieversTable">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th scope="col">Student Details</th>
+                                        <th scope="col">Course</th>
+                                        <th scope="col">Attendance</th>
+                                        <th scope="col">Classes</th>
+                                        <th scope="col">Achievement Level</th>
+                                        <th scope="col">Recognition</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each perfectAttendanceStudents}}
+                                    <tr data-badge="{{badge}}">
+                                        <td>
+                                            <div class="media align-items-center">
+                                                <div class="media-body">
+                                                    <span class="mb-0 text-sm font-weight-bold">{{studentName}}</span>
+                                                    <br>
+                                                    <span class="text-muted text-xs">{{studentRollno}}</span>
+                                                    {{#if studentEmail}}
+                                                    <br>
+                                                    <span class="text-muted text-xs">{{studentEmail}}</span>
+                                                    {{/if}}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="text-sm">{{className}}</span>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <span class="mr-2">{{attendanceRate}}%</span>
+                                                {{#if (compare attendanceRate "==" "100.0")}}
+                                                    <i class="fas fa-trophy text-warning"></i>
+                                                {{else if (compare attendanceRate ">=" "95.0")}}
+                                                    <i class="fas fa-star text-success"></i>
+                                                {{else}}
+                                                    <i class="fas fa-medal text-info"></i>
+                                                {{/if}}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="text-sm">{{presentCount}}/{{totalClasses}}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-{{badgeClass}}">{{badge}}</span>
+                                        </td>
+                                        <td>
+                                            {{#if (compare badge "==" "Perfect")}}
+                                                <div class="d-flex">
+                                                    <i class="fas fa-trophy text-warning mr-1"></i>
+                                                    <i class="fas fa-star text-warning mr-1"></i>
+                                                    <i class="fas fa-medal text-warning"></i>
+                                                </div>
+                                            {{else if (compare badge "==" "Excellent")}}
+                                                <div class="d-flex">
+                                                    <i class="fas fa-star text-success mr-1"></i>
+                                                    <i class="fas fa-medal text-success"></i>
+                                                </div>
+                                            {{else}}
+                                                <i class="fas fa-medal text-info"></i>
+                                            {{/if}}
+                                        </td>
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        
+
+                        {{else}}
+                        <!-- No Data State -->
+                        <div class="text-center py-5">
+                            <div class="icon icon-shape text-white rounded-circle shadow mx-auto mb-4" style="width: 80px; height: 80px; background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%);">
+                                <i class="fas fa-search" style="font-size: 32px; line-height: 80px;"></i>
+                            </div>
+                            <h4 class="text-muted">No high achievers found</h4>
+                            <p class="text-muted">No students currently meet the 90% attendance threshold.</p>
+                            
+                        </div>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// Make perfectStudents global for export function
+const perfectStudents = {{{json perfectAttendanceStudents}}};
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Calculate counts for summary cards
+    let perfectCount = 0;
+    let excellentCount = 0;
+    let verygoodCount = 0;
+    
+    if (perfectStudents && Array.isArray(perfectStudents)) {
+        perfectStudents.forEach(student => {
+            if (student.badge === 'Perfect') perfectCount++;
+            else if (student.badge === 'Excellent') excellentCount++;
+            else if (student.badge === 'Very Good') verygoodCount++;
+        });
+    }
+    
+    // Update summary cards
+    document.getElementById('perfectCount').textContent = perfectCount;
+    document.getElementById('excellentCount').textContent = excellentCount;
+    document.getElementById('verygoodCount').textContent = verygoodCount;
+});
+
+function filterTable(filter) {
+    const table = document.getElementById('achieversTable');
+    const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+    const buttons = document.querySelectorAll('.btn-group .btn');
+    
+    // Update active button
+    buttons.forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    // Filter rows
+    for (let i = 0; i < rows.length; i++) {
+        const badge = rows[i].getAttribute('data-badge');
+        
+        if (filter === 'all') {
+            rows[i].style.display = '';
+        } else if (filter === 'perfect' && badge === 'Perfect') {
+            rows[i].style.display = '';
+        } else if (filter === 'excellent' && badge === 'Excellent') {
+            rows[i].style.display = '';
+        } else if (filter === 'verygood' && badge === 'Very Good') {
+            rows[i].style.display = '';
+        } else {
+            rows[i].style.display = 'none';
+        }
+    }
+}
+
+function exportToExcel() {
+    try {
+        // Create structured data for Excel export
+        const exportData = [];
+        
+        // Add header row
+        exportData.push([
+            'Student Name', 
+            'Student ID', 
+            'Course', 
+            'Attendance', 
+            'Classes', 
+            'Achievement Level',
+            'Recognition'
+        ]);
+        
+        // Add data rows from perfectStudents array
+        if (perfectStudents && Array.isArray(perfectStudents)) {
+            perfectStudents.forEach(student => {
+                // Determine recognition text based on badge
+                let recognition = '';
+                if (student.badge === 'Perfect') {
+                    recognition = 'Trophy + Star + Medal';
+                } else if (student.badge === 'Excellent') {
+                    recognition = 'Star + Medal';
+                } else if (student.badge === 'Very Good') {
+                    recognition = 'Medal';
+                }
+                
+                exportData.push([
+                    student.studentName || 'N/A',
+                    student.studentRollno || 'N/A',
+                    student.className || 'N/A',
+                    student.attendanceRate + '%',
+                    student.presentCount + '/' + student.totalClasses,
+                    student.badge || 'N/A',
+                    recognition
+                ]);
+            });
+        }
+        
+        // Check if XLSX is available
+        if (typeof XLSX === 'undefined') {
+            alert('XLSX library not loaded. Please refresh the page and try again.');
+            return;
+        }
+        
+        // Create workbook and worksheet
+        const worksheet = XLSX.utils.aoa_to_sheet(exportData);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Perfect Attendance");
+        
+        // Auto-size columns
+        const colWidths = [
+            { wch: 20 }, // Student Name
+            { wch: 15 }, // Student ID  
+            { wch: 25 }, // Course
+            { wch: 12 }, // Attendance %
+            { wch: 18 }, // Classes
+            { wch: 15 }, // Achievement Level
+            { wch: 18 }  // Recognition
+        ];
+        worksheet['!cols'] = colWidths;
+        
+        // Save file
+        XLSX.writeFile(workbook, 'perfect_attendance_report.xlsx');
+        
+    } catch (error) {
+        console.error('Export error:', error);
+        alert('Error exporting to Excel: ' + error.message);
+    }
+}
+
+function generateCertificates() {
+    alert('Certificate generation feature coming soon! This will generate printable certificates for all high achievers.');
+}
+</script>
+
+<style>
+.btn-group .btn {
+    border-radius: 0.375rem !important;
+    margin-right: 0.25rem;
+}
+
+.btn-group .btn.active {
+    background-color: #5e72e4 !important;
+    border-color: #5e72e4 !important;
+    color: white !important;
+}
+
+.table td, .table th {
+    white-space: nowrap;
+}
+
+.icon-shape {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Match teacher classroom card styling */
+.card-stats {
+    height: 140px;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-stats .card-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-height: 108px;
+    padding: 1.5rem;
+    position: relative;
+}
+
+.card-stats .card-title {
+    line-height: 1.2;
+    min-height: 2.4em; /* Ensures space for 2 lines of text */
+    padding-right: 60px; /* Space for icon */
+    font-weight: 600 !important;
+    font-family: 'Montserrat', sans-serif !important;
+}
+
+.card-stats .col {
+    padding-right: 0;
+}
+
+/* Position icons in top right corner */
+.card-stats .col-auto {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+}
+
+.card-stats .icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-stats .icon i {
+    font-size: 1.25rem;
+}
+
+@media (max-width: 768px) {
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+    
+    .btn-group {
+        display: flex;
+        flex-wrap: wrap;
+    }
+    
+    .btn-group .btn {
+        margin-bottom: 0.25rem;
+        font-size: 0.8rem;
+    }
+    
+    .card-stats .h2 {
+        font-size: 1.5rem;
+    }
+    
+    .card-title {
+        font-size: 0.8rem;
+    }
+    
+    .card-stats {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Hover effects */
+.table tbody tr:hover {
+    background-color: rgba(94, 114, 228, 0.05);
+}
+
+/* Badge animations */
+.badge {
+    transition: all 0.3s ease;
+}
+
+.badge:hover {
+    transform: scale(1.05);
+}
+
+/* Icon animations */
+.fas {
+    transition: all 0.3s ease;
+}
+
+.table tr:hover .fas {
+    transform: scale(1.1);
+}
+</style>
